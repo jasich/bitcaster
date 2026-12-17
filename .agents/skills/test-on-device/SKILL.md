@@ -21,7 +21,7 @@ Never run `adb uninstall` or `pm clear` on `dev.bitcaster.app`. Ask before doing
 
 ## Check
 
-Use a game the user provides, or homebrew. Cover what your change could affect:
+Use [Robot Hop](../../../demo/README.md), the test game in `demo/`. It shows which buttons are held and has counters for checking saves. For `adb push`, use a file name without spaces. Cover what your change could affect:
 
 - Import a game and a ZIP
 - Play, leave the app, come back and resume from the top cartridge

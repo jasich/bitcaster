@@ -7,8 +7,8 @@ People fork this to make it work on their own devices. Help them do that without
 ## Never
 
 - **Uninstall BitCaster or clear its data.** That deletes the user's games and saves, and there's no backup. If an install fails over a signature mismatch, stop and tell the user.
-- **Find, download, commit or link to commercial ROMs.** Ask the user for a game they have the right to use, or use homebrew.
-- **Commit** signing keys, `keystore.properties`, `local.properties`, ROMs, saves or core files.
+- **Find, download, commit or link to commercial ROMs.** Ask the user for a game they have the right to use, or use [Robot Hop](demo/README.md), the test game in this repo.
+- **Commit** signing keys, `keystore.properties`, `local.properties`, ROMs, saves or core files. The two Robot Hop files in `demo/` are the only exception.
 - **Add a permission**, above all internet access, unless the user asked for something that needs it. Untrusted game files are parsed by native code, and having no network access limits the damage.
 - **Push or open a pull request** unless the user asks.
 

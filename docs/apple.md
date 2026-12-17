@@ -4,6 +4,8 @@ There's no iPhone, iPad or Mac version yet. This is a starting point for anyone 
 
 It would be a new app based on this one. The Android screens and LibretroDroid, the library that runs the cores, don't work on Apple devices.
 
+**Found a better way? Use it.** This page is a suggestion, not a set of rules. The firm parts only apply to a version you want merged here: the same cores, no commercial games and never losing a save. If you have a better idea for one of those, tell us in [Discussions](https://github.com/lockinflow-sudo/bitcaster/discussions) first.
+
 ## What carries over
 
 | Part | On Apple devices |
@@ -31,7 +33,7 @@ If a core needs a fix to build for Apple, keep the change small and include it i
 
 Fork the repo and work in an `ios/` folder, without changing the Android app. Start small:
 
-1. Import a `.nes` file.
+1. Import a `.nes` file. [Robot Hop](../demo/README.md), our test game, is a good first one.
 2. Play it with on-screen controls and sound.
 3. Save, close the app and resume.
 
@@ -43,7 +45,7 @@ Using a coding agent? Try:
 
 ## Keep the same promises
 
-- No games included, and no links to any.
+- No commercial games included, and no links to any.
 - No internet access unless a feature needs it.
 - Limit the size of imports. `GameImport.kt` shows how.
 - Never lose a save. `Session.kt` and `CoreGate.kt` show the cases that went wrong on Android.

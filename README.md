@@ -31,6 +31,8 @@ You need Android 10 or newer, a 64-bit ARM processor and a touchscreen. Most And
 
 **BitCaster doesn't include games or link to any.** Use games you have the right to play, such as homebrew or your own backups.
 
+Nothing to play yet? Try [Robot Hop](demo/README.md), a small test game we made for NES and Game Boy Color.
+
 Tap **+ Add** and choose a file:
 
 | System | Files |

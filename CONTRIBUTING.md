@@ -4,7 +4,7 @@ You can help without writing code. Trying BitCaster on your device and telling u
 
 ## Report how your device works
 
-Open a [Device report](https://github.com/lockinflow-sudo/bitcaster/issues/new/choose). Try whatever you can:
+Open a [Device report](https://github.com/lockinflow-sudo/bitcaster/issues/new/choose). Try whatever you can. If you don't have a game handy, use [Robot Hop](demo/README.md), our test game.
 
 - Add a game, play it, close it and resume
 - Check that the buttons fit in portrait and landscape
