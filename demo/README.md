@@ -4,7 +4,11 @@ A small game for testing BitCaster, made for this project. There's one version f
 
 ![Robot Hop on NES and Game Boy Color](../docs/images/robot-hop.png)
 
-Download [Robot Hop.nes](Robot%20Hop.nes) or [Robot Hop.gbc](Robot%20Hop.gbc) to your device, then tap **+ Add** in BitCaster.
+**Download:** [NES version](https://raw.githubusercontent.com/lockinflow-sudo/bitcaster/main/demo/Robot%20Hop.nes) · [Game Boy Color version](https://raw.githubusercontent.com/lockinflow-sudo/bitcaster/main/demo/Robot%20Hop.gbc)
+
+Then tap **+ Add** in BitCaster and pick the file from your downloads.
+
+In the GitHub app, use the links above. The app can't download files from the file list. If a link doesn't start a download, hold it and open it in your browser.
 
 | Button | What it does |
 | --- | --- |
