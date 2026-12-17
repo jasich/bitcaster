@@ -109,12 +109,11 @@ The test suite (`BitCasterCoreTests`) covers all ported Android unit tests (`Arc
 
 ## Verification Status
 
-### Verified on macOS (arm64, Swift 6.4.2 Command Line Tools)
-- `ios/scripts/build-cores.sh --macos`: compiled unmodified pinned commits of FCEUmm (`fb919fb6`) and Gambatte (`b14881d3`) into arm64 macOS dylibs.
-- `swift build` in `ios/BitCasterCore`: built all targets (`CLibretro`, `BitCasterCore`, `BitCasterAV`, `BitCasterUI`, `BitCasterMac`) cleanly with zero Swift errors or warnings.
-- `swift test --disable-xctest` in `ios/BitCasterCore`: **68 tests in 8 suites passed, 0 failures, 0 skips**, including real FCEUmm & Gambatte E2E tests against `Robot Hop.nes` and `Robot Hop.gbc`.
-- Static packaging checks: `plutil -lint ios/BitCaster.xcodeproj/project.pbxproj`, `plutil -lint ios/BitCasterApp/Info.plist`, `xmllint --noout ios/BitCaster.xcodeproj/xcshareddata/xcschemes/BitCaster.xcscheme`, verified all `project.pbxproj` file & package references exist on disk, and `swiftc -parse ios/BitCasterApp/BitCasterApp.swift`.
+### Verified on macOS & iOS Simulator (Xcode 27.3, iPhone 18 Pro · iOS 27.3)
+- `ios/scripts/build-cores.sh --macos` and `--ios`: compiled unmodified pinned commits of FCEUmm (`fb919fb6`) and Gambatte (`b14881d3`) for macOS (arm64) and iOS (`iphoneos` arm64 + `iphonesimulator` arm64/x86_64 XCFrameworks).
+- `xcodebuild build` on `ios/BitCaster.xcodeproj` (`iphonesimulator`): built cleanly with both `FCEUmmCore.framework` and `GambatteCore.framework` embedded.
+- `xcodebuild test` (`BitCasterCore-Package` on iPhone 18 Pro Simulator) and `swift test` (macOS): **68 tests in 8 suites passed, 0 failures, 0 skips**, including real FCEUmm & Gambatte E2E tests against `Robot Hop.nes` and `Robot Hop.gbc`.
+- Live Simulator walkthrough on iPhone 18 Pro (iOS 27.3): imported `Robot Hop.nes` & `Robot Hop.gbc` via the iOS Files picker, played both with on-screen controls, saved state, closed and cold-relaunched the app, and resumed mid-game with live cartridge thumbnail art.
 
-### Requires Full Xcode & Real iPhone/iPad Hardware (Not Tested in This Environment)
-- `ios/scripts/build-cores.sh --ios` XCFramework builds (`iphoneos` + `iphonesimulator`) and `xcodebuild` compilation/signing of `ios/BitCaster.xcodeproj`.
-- Live iOS device/simulator UI rendering, multi-touch gamepad roll/chording feel (`MultiTouchGamepadView`), CoreMotion Tilt and Active Play jump/step calibration, CoreHaptics vibration feel, and AirPlay casting on an external TV.
+### Not Yet Tested on a Physical iPhone / iPad
+- Physical device signing/deployment, live multi-finger touch feel and diagonal rolling, CoreMotion Tilt and Active Play jump/step calibration, CoreHaptics vibration feel, Bluetooth/USB controller hardware, and AirPlay casting on a real TV.
