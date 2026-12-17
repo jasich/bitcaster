@@ -14,6 +14,7 @@ struct BitCasterMacApp: App {
     @ViewState private var pendingImportURL: URL?
 
     var body: some Scene {
+        #if os(macOS)
         WindowGroup("BitCaster") {
             LibraryView(
                 store: store,
@@ -45,6 +46,19 @@ struct BitCasterMacApp: App {
                 }
             }
         }
+        #else
+        WindowGroup("BitCaster") {
+            LibraryView(
+                store: store,
+                settings: settings,
+                airPlay: airPlay,
+                externalImportURL: $pendingImportURL
+            )
+            .onOpenURL { url in
+                pendingImportURL = url
+            }
+        }
+        #endif
     }
 
     private func openROMPanel() {

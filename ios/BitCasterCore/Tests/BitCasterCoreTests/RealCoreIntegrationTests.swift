@@ -1,4 +1,5 @@
 import BitCasterCore
+import Compression
 import Foundation
 import Testing
 
@@ -60,12 +61,98 @@ struct RealCoreIntegrationTests {
 
     private func makeZipArchive(containing fileURL: URL, in directory: URL, archiveName: String) throws -> URL {
         let zipURL = directory.appendingPathComponent(archiveName)
-        let process = Process()
-        process.executableURL = URL(fileURLWithPath: "/usr/bin/zip")
-        process.arguments = ["-j", "-q", zipURL.path, fileURL.path]
-        try process.run()
-        process.waitUntilExit()
-        #expect(process.terminationStatus == 0, "Failed to create test ZIP archive with /usr/bin/zip")
+        let payload = try Data(contentsOf: fileURL)
+        let entryName = Data(fileURL.lastPathComponent.utf8)
+
+        // Raw DEFLATE via Apple Compression (works on both macOS and iOS Simulator).
+        let dstCapacity = max(payload.count + 1024, 4096)
+        var compressed = Data(count: dstCapacity)
+        let compressedSize: Int = payload.withUnsafeBytes { srcRaw in
+            compressed.withUnsafeMutableBytes { dstRaw in
+                guard let srcPtr = srcRaw.baseAddress?.assumingMemoryBound(to: UInt8.self),
+                      let dstPtr = dstRaw.baseAddress?.assumingMemoryBound(to: UInt8.self)
+                else { return 0 }
+                return compression_encode_buffer(dstPtr, dstCapacity, srcPtr, payload.count, nil, COMPRESSION_ZLIB)
+            }
+        }
+        let method: UInt16
+        let body: Data
+        if compressedSize > 0 && compressedSize < payload.count {
+            method = 8 // DEFLATE
+            body = compressed.prefix(compressedSize)
+        } else {
+            method = 0 // STORED
+            body = payload
+        }
+
+        // Standard IEEE CRC-32
+        var crc: UInt32 = 0xFFFF_FFFF
+        for byte in payload {
+            crc ^= UInt32(byte)
+            for _ in 0..<8 {
+                crc = (crc & 1) != 0 ? (crc >> 1) ^ 0xEDB8_8320 : (crc >> 1)
+            }
+        }
+        crc ^= 0xFFFF_FFFF
+
+        func appendU16(_ out: inout Data, _ v: UInt16) {
+            var le = v.littleEndian
+            withUnsafeBytes(of: &le) { out.append(contentsOf: $0) }
+        }
+        func appendU32(_ out: inout Data, _ v: UInt32) {
+            var le = v.littleEndian
+            withUnsafeBytes(of: &le) { out.append(contentsOf: $0) }
+        }
+
+        var zip = Data()
+        // Local file header
+        appendU32(&zip, 0x0403_4B50)
+        appendU16(&zip, 20)
+        appendU16(&zip, 0)
+        appendU16(&zip, method)
+        appendU16(&zip, 0)
+        appendU16(&zip, 0)
+        appendU32(&zip, crc)
+        appendU32(&zip, UInt32(body.count))
+        appendU32(&zip, UInt32(payload.count))
+        appendU16(&zip, UInt16(entryName.count))
+        appendU16(&zip, 0)
+        zip.append(entryName)
+        zip.append(body)
+
+        let centralOffset = UInt32(zip.count)
+        // Central directory header
+        appendU32(&zip, 0x0201_4B50)
+        appendU16(&zip, 20)
+        appendU16(&zip, 20)
+        appendU16(&zip, 0)
+        appendU16(&zip, method)
+        appendU16(&zip, 0)
+        appendU16(&zip, 0)
+        appendU32(&zip, crc)
+        appendU32(&zip, UInt32(body.count))
+        appendU32(&zip, UInt32(payload.count))
+        appendU16(&zip, UInt16(entryName.count))
+        appendU16(&zip, 0)
+        appendU16(&zip, 0)
+        appendU16(&zip, 0)
+        appendU16(&zip, 0)
+        appendU32(&zip, 0)
+        appendU32(&zip, 0)
+        zip.append(entryName)
+
+        let centralSize = UInt32(zip.count) - centralOffset
+        // End of central directory
+        appendU32(&zip, 0x0605_4B50)
+        appendU16(&zip, 0)
+        appendU16(&zip, 0)
+        appendU16(&zip, 1)
+        appendU16(&zip, 1)
+        appendU32(&zip, centralSize)
+        appendU32(&zip, centralOffset)
+        appendU16(&zip, 0)
+
+        try zip.write(to: zipURL)
         #expect(FileManager.default.fileExists(atPath: zipURL.path))
         return zipURL
     }

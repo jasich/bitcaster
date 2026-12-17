@@ -190,13 +190,20 @@ public final class LibretroCore: @unchecked Sendable {
             }
         }
 
-        // Source-relative lookup: ios/BitCasterCore/Sources/BitCasterCore/LibretroCore.swift -> ios/Cores/macos/
+        // Source-relative lookup for host / simulator dev and tests.
         let sourceURL = URL(fileURLWithPath: #filePath)
         let iosRoot = sourceURL
             .deletingLastPathComponent() // BitCasterCore
             .deletingLastPathComponent() // Sources
             .deletingLastPathComponent() // BitCasterCore package
             .deletingLastPathComponent() // ios
+        #if targetEnvironment(simulator)
+        candidates.append(
+            iosRoot.appendingPathComponent(
+                "Frameworks/\(frameworkName).xcframework/ios-arm64_x86_64-simulator/\(frameworkName).framework/\(frameworkName)"
+            )
+        )
+        #elseif os(macOS)
         for name in dylibNames {
             candidates.append(iosRoot.appendingPathComponent("Cores/macos/\(name)"))
         }
@@ -207,6 +214,7 @@ public final class LibretroCore: @unchecked Sendable {
                 candidates.append(cwd.appendingPathComponent("\(prefix)/\(name)"))
             }
         }
+        #endif
 
         return candidates
     }

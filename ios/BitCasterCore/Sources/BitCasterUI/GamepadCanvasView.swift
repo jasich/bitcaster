@@ -200,16 +200,18 @@ public struct GamepadCanvasView<ScreenContent: View>: View {
 
     public var body: some View {
         GeometryReader { geo in
-            let size = geo.size
             let insets = geo.safeAreaInsets
+            let totalW = max(1, geo.size.width + insets.leading + insets.trailing)
+            let totalH = max(1, geo.size.height + insets.top + insets.bottom)
+            let size = CGSize(width: totalW, height: totalH)
             let corner: CGFloat = platformCornerRadius
             let safeBox = Box(
                 x: Float(insets.leading),
                 y: Float(insets.top),
-                w: Float(max(1, size.width - insets.leading - insets.trailing)),
-                h: Float(max(1, size.height - insets.top - insets.bottom))
+                w: Float(max(1, geo.size.width)),
+                h: Float(max(1, geo.size.height))
             )
-            let windowBox = Box(x: 0, y: 0, w: Float(size.width), h: Float(size.height))
+            let windowBox = Box(x: 0, y: 0, w: Float(totalW), h: Float(totalH))
             let layout = PadLayout.fit(
                 safe: safeBox,
                 aspect: console.aspect,
@@ -289,9 +291,12 @@ public struct GamepadCanvasView<ScreenContent: View>: View {
                 .frame(width: size.width, height: size.height)
                 #endif
             }
-            .ignoresSafeArea()
+            .frame(width: totalW, height: totalH)
+            .offset(x: -insets.leading, y: -insets.top)
         }
-        .ignoresSafeArea()
+        #if os(iOS)
+        .persistentSystemOverlays(.hidden)
+        #endif
     }
 
     private var platformCornerRadius: CGFloat {
