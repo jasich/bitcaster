@@ -19,9 +19,7 @@ BitCaster plays NES, Game Boy and Game Boy Color games. You can use touch, a Blu
 
 ## Install
 
-**The APK is coming soon.** Until then, you can [build it yourself](#build-it-yourself). Once it's out:
-
-1. On your Android device, download the APK from [Releases](https://github.com/lockinflow-sudo/bitcaster/releases).
+1. On your Android device, [download BitCaster 0.2.9](https://github.com/lockinflow-sudo/bitcaster/releases/download/v0.2.9/BitCaster-0.2.9.apk).
 2. Open it and allow installs from your browser if Android asks.
 3. Open BitCaster and add a game.
 
