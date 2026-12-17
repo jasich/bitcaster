@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BC · Signal studies</title>
+<style>
+* { box-sizing:border-box }
+body { margin:0; font-family:var(--font-sans,system-ui,sans-serif) }
+main { max-width:728px; margin:auto; container-type:inline-size }
+#studies { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px }
+article {
+  padding:16px; border-radius:var(--radius,16px); color:#eceafb;
+  background:linear-gradient(125deg,#242232,#1b1a27 65%,#1f1d2c);
+  border:1px solid #ffffff13; box-shadow:inset 0 1px 0 #ffffff04;
+}
+h2 { display:flex; align-items:center; gap:10px; margin:0; font-size:16px; line-height:20px; letter-spacing:-.025em; font-weight:660 }
+b { font:600 11px/1 var(--font-mono,monospace); color:#62ffe0; letter-spacing:.055em }
+h2::after { content:""; flex:1; height:1px; background:#ffffff15; margin-left:3px }
+p { margin:0; font-size:13px; line-height:1.43; color:#cbc8dd }
+.samples { display:flex; align-items:center; justify-content:space-between; gap:8px; margin:17px 0 14px }
+figure { margin:0; display:grid; place-items:center; gap:8px }
+figure:nth-child(1) { width:43% }
+figure:nth-child(2) { width:32% }
+svg { display:block; max-width:100%; height:auto; filter:drop-shadow(0 4px 5px #09081348) }
+figcaption { font:500 10px/1.2 var(--font-mono,monospace); color:#aba7c2; letter-spacing:.04em }
+.small { display:grid; width:48px; gap:12px }
+.small figure { width:100%; gap:5px }
+footer { margin:12px 0 0; padding:16px; border-radius:var(--radius,16px); background:#191925; color:#eceafb; font-size:13px; line-height:1.5 }
+strong { color:#ffd857 }
+@container (max-width:634px) {
+  #studies { grid-template-columns:1fr }
+  .samples { justify-content:space-evenly }
+}
+</style>
+</head>
+<body>
+<main>
+<section id="studies" aria-label="Six BC app icon studies"></section>
+<footer><strong>My pick is Pixel relay.</strong> Its block letters and stepped gold waves stay distinct at 32 px.</footer>
+</main>
+<script>
+const mint='#62ffe0', gold='#ffd857', ink='#0e0e18', 
+      violet='#2a2540',  paper='#eceafb', coral='#ff8566';
+const group=(body,alpha=1,extra='')=>`<g opacity="${alpha}" ${extra}>${body}</g>`;
+const shape=(d,c=mint)=>`<path fill-rule="evenodd" d="${d}" fill="${c}"/>`;
+const path=(d,c=mint,w=1,end='round')=>`<path fill="none" d="${d}" stroke="${c}" stroke-width="${w}" stroke-linejoin="${end==='round'?'round':'miter'}" stroke-linecap="${end}"/>`;
+const rect=(x,y,w,h,c,r=0)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${c}"/>`;
+const dot=(x,y,r,c=mint)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`;
+const ring=(x,y,r,c,w)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="${c}" stroke-width="${w}"/>`;
+const repeat=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('');
+const rotate=(s,a=180)=>group(s,1,`transform="rotate(${a} 50 50)"`);
+const both=s=>s+rotate(s);
+const via=(x,y,c=mint,r=1.9)=>dot(x,y,r,c)+dot(x,y,r*.47,ink);
+const points=(list,c=mint,r)=>list.map(([x,y])=>via(x,y,c,r)).join('');
+const trace=(d,list,a=.24,c=mint,w=1.05,r=1.9)=>group(path(d,c,w)+points(list,c,r),a);
+const screen=(step=3,alpha=.11)=>group(repeat(Math.ceil(100/step),i=>rect(0,i*step,100,.72,ink)),alpha);
+const grid=(step=6,a=.22)=>group(repeat(17,i=>repeat(17,j=>dot(2+i*step,2+j*step,.45))),a);
+const light=(d,c=mint)=>group(path(d,c,6),.041)+group(path(d,c,2.2),.095)+shape(d,c);
+const waves=(x,y,s=1)=>group(dot(0,0,2.45,gold)+path('M5 -4.7 Q9 0 5 4.7 M9 -8.5 Q16.5 0 9 8.5',gold,3.15),1,`transform="translate(${x} ${y}) scale(${s})"`);
+const steps=(x,y,s=1)=>group(shape('M0 12H4V16H0Z M0 6H6V9H9V16H6V10H0Z M0 0H7V2H11V5H14V9H16V16H12V10H10V7H8V5H6V4H0Z',gold),1,`transform="translate(${x} ${y}) scale(${s})"`);
+
+// The foreground fits a radius of 33 around (50,50). Only board details bleed.
+function pixel(){
+  const board=both(
+    trace('M-2 19H15L23 11H39L45 5V-2 M-2 24H17L25 16H33 M11 -2V8L7 12H-2 M24 0V5 M50 -1V13L57 20H71L79 12V-2 M54 -1V10L59 15H68L74 9V0 M85 -2V17L75 27H65V34',[[33,16],[24,5],[68,15],[65,27],[7,12]],.21)+
+    trace('M0 33H10L17 26H31V34 M0 38H12L18 32 M0 47H7L13 41H24 M0 52H11L17 46 M0 59H9L16 66V72 M38 33V25L43 20V14',[[31,26],[18,32],[13,41],[17,46],[16,72],[43,14]],.32)+
+    group(repeat(4,i=>rect(53+i*5,24,2.6,4.6,mint,.5)),.32)
+  );
+  const bc='M22 33H42V38H47V47H42V53H47V62H42V67H22Z M29 39V47H40V39Z M29 53V61H40V53Z M52 38H57V33H77V40H59V60H77V67H57V62H52Z';
+  return board+light(bc)+steps(62,42)+screen(2.5,.13);
+}
+
+function solder(){
+  const board=grid()+both(
+    trace('M0 17H11L21 7H34L42 -1 M-1 22H13L23 12H36L43 5H54L63 14H75 M0 61H8L15 54V39L25 29V14 M0 66H10L20 56V42L26 36 M0 35H7L13 29 M0 40H9 M86 -2V21L76 31V37 M72 -2V6L64 14V26L58 32',[[75,14],[25,14],[13,29],[9,40],[58,32],[7,61]],.25)+
+    trace('M31 36V24L37 18H48 M43 43L50 36V27L44 21 M-1 50H26',[[48,18],[44,21],[11,50]],.43,mint,1.5,2.2)
+  );
+  const d='M26 64V36H38L44 42V46L40 50H26 M40 50L45 55V59L40 64H26 M74 36H61L54 43V57L61 64H74';
+  const pads=[[26,36],[26,50],[26,64],[74,36],[74,64]];
+  return board+trace('M76 50H87L98 39H102 M87 50L98 61H102',[[87,50]],.52,gold,1.3,2.2)+
+    group(path(d,mint,9),.09)+path(d,mint,5.8)+points(pads,mint,4.5)+waves(63,50,.93);
+}
+
+function die(){
+  const tracks=both(trace('M-2 6H16L34 24 M-2 11H14L25 22V30 M-2 24H10L18 32 M-1 29H8L16 37 M-2 50H17 M-2 56H9L16 63 M20 -2V4L40 24 M30 0V8L46 24 M41 -1V10L52 21 M58 -1V24 M63 -1V8L72 17V25 M80 -1V9L68 21 M100 6H93L78 21V30',[[34,24],[10,24],[9,56],[30,8],[58,11],[93,6]],.29));
+  const pins=both(repeat(9,i=>rect(24+i*6,19,3.6,10,mint,.9))+repeat(5,i=>rect(9,36+i*6,11,3.6,mint,.9)));
+  const die='M16 34L23 27H81L84 30V70L81 73H19L16 70Z';
+  const b='M22 33H47V67H22Z M27 37H39L43 41V47L40 50L43 53V59L39 63H27Z';
+  const c='M78 33H58L51 40V60L58 67H78V60H61L58 57V43L61 40H78Z';
+  return tracks+group(pins,.57)+shape(die,ink)+group(path(die,mint,1.25),.56)+
+    light(b)+rect(32,42,6,5,mint)+rect(32,53,6,5,mint)+light(c)+
+    dot(21,31,1.05,gold)+steps(61.8,42)+screen(3,.065);
+}
+
+function orbit(){
+  const tracks=both(
+    trace('M-1 19H15L25 9H44L50 3V-1 M-2 25H17L27 15H40 M0 74H7L16 65V40L27 29H33 M-1 62H6L10 58V37L17 30 M-1 39H4L7 36 M-1 45H4 M34 -1V4H23L18 9',[[40,15],[33,29],[17,30],[7,36],[4,45],[18,9]],.23)
+  );
+  const loop='M76.5 37 A15.2 15.2 0 1 0 76.5 63';
+  const d='M25 35V65H35C47 65 47 50 35 50H25H34.5C46 50 46 35 34.5 35Z '+loop;
+  return tracks+trace('M89 37A25 25 0 0 0 47 36L41 30H33 M89 63A25 25 0 0 1 47 64L41 70H33 M94 35A30.5 30.5 0 0 0 44 29L39 24H26 M94 65A30.5 30.5 0 0 1 44 71L39 76H26',[[89,37],[89,63],[94,35],[94,65],[39,24],[39,76]],.37,mint,1.28)+
+    group(path(d,mint,13),.055)+group(path(d,mint,9),.15)+path(d,mint,6.4)+group(path(d,paper,2.8),.58)+
+    waves(62.6,50,.96)+screen(2.35,.14);
+}
+
+function bus(){
+  const tracks=both(
+    trace('M0 9H17L34 26H47L54 19V0 M0 14H15L32 31 M0 19H13L23 29 M-1 26H12L19 33V67L12 74H-1 M0 31H10L15 36V64L10 69H-1 M0 36H8L11 39V61L8 64H0 M30 0V8L40 18H47 M35 0V6L42 13H47 M40 0V4L44 8H47',[[23,29],[32,31],[47,18],[47,13],[47,8]],.32,mint,1.2,1.65));
+  const d='M25 36H39L44 41V46L40 50H25V36Z M25 50V64H39L44 59V54L40 50 M77 36H61L54 43V57L61 64H77';
+  return tracks+group(path(d,mint,9,'butt'),.08)+path(d,mint,6.15,'butt')+
+    path(d,ink,1.45,'butt')+rect(74,32.925,3,6.15,mint)+rect(74,60.925,3,6.15,mint)+
+    rect(61.6,47.8,4.4,4.4,gold,.5)+path('M67 45L71 49V51L67 55 M71 41L77 47V53L71 59',gold,3,'butt');
+}
+
+function turbo(){
+  const tracks=both(
+    trace('M0 32H10L24 18H50L64 4H81L87 -2 M-2 38H10L25 23H53L67 9H84L94 -1 M-1 44H11L27 28H56L70 14H86L101 -1 M8 0V7L0 15 M0 22L17 5H41L48 -2 M15 14H35L48 1',[[50,18],[67,9],[86,14],[15,14],[41,5]],.24)+
+    trace('M0 50H12L19 43 M-1 56H9L14 51 M0 62H8 M57 28L65 20H77 M73 28H83L100 11',[[19,43],[14,51],[8,62],[77,20]],.42,coral,1.15,1.8)
+  );
+  const d='M28 33H46L50 38L48 47L44 50L47 54L45 62L40 66H22Z M34 39L32.6 46.8H41L42.4 39Z M31.4 52.8L30 60H38.5L40 52.8Z M78 33H61L55 38L51 61L55 66H73L74.3 59H58.7L62.1 40H76.8Z';
+  return tracks+group(shape(d,coral),.86,'transform="translate(.65 1.95)"')+light(d)+
+    group(steps(0,0,.87),1,'transform="translate(64.7 42.6) skewX(-10)"')+screen(3,.1);
+}
+
+const studies=[
+  ['Pixel relay','Mint pixels plug into the board, with a stepped gold signal tucked inside the C.',pixel],
+  ['Through-hole','Drilled pads join the mint traces, and the gold signal feeds a line to the edge of the board.',solder],
+  ['Twin die','The B is cut out of one half of a chip, while the C lights up on the other.',die],
+  ['Phosphor','Fine scanlines cross a glowing BC as curved traces echo the C’s gold signal.',orbit],
+  ['Parallel port','Paired traces draw both letters and turn into two angular gold waves inside the C.',bus],
+  ['Overclock','Slanted mint letters trail a coral edge above a bank of diagonal circuit traces.',turbo]
+];
+function icon(i,size,round=false){
+  const [name,copy,draw]=studies[i], key='bc'+i+'s'+size;
+  const mask=round?dot(50,50,50,paper):rect(0,0,100,100,paper,22);
+  const edge=round?ring(50,50,49.5,paper,.85):'<rect x=".5" y=".5" width="99" height="99" rx="21.5" fill="none" stroke="#eceafb" stroke-width=".85"/>';
+  return `<svg viewBox="0 0 100 100" role="img" aria-label="${name} BC, ${round?'circle mask':size+' pixels'}" width="${size}" height="${size}">
+    <defs>
+      <clipPath id="mask${key}">${mask}</clipPath>
+      <radialGradient id="shell${key}" cx=".36" cy=".27" r=".81">
+        <stop stop-color="${violet}"/><stop offset="1" stop-color="${ink}"/>
+      </radialGradient>
+      <radialGradient id="halo${key}">
+        <stop stop-color="${mint}" stop-opacity=".105"/><stop offset="1" stop-color="${mint}" stop-opacity="0"/>
+      </radialGradient>
+    </defs>
+    <g clip-path="url(#mask${key})">
+    ${rect(0,0,100,100,'url(#shell'+key+')')}
+    ${rect(4,12,92,76,'url(#halo'+key+')')}
+    ${draw()}${group(edge,.14)}
+    </g></svg>`;
+}
+const sample=(i,size,round=false)=>`<figure>${icon(i,size,round)}<figcaption>${round?'Circle':size+' px'}</figcaption></figure>`;
+document.getElementById('studies').innerHTML=studies.map(([name,idea],i)=>`
+  <article>
+    <h2><b>0${i+1}</b>${name}</h2>
+    <div class="samples">${sample(i,132)}${sample(i,96,true)}
+    <div class="small">${sample(i,48)}${sample(i,32)}</div></div>
+    <p>${idea}</p>
+  </article>`).join('');
+</script>
+</body>
+</html>

@@ -1,0 +1,920 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BitCaster — BC Signal &amp; Circuit Icon Explorations</title>
+<style>
+  :root {
+    --ink: #0e0e18;
+    --shell: #17161f;
+    --purple: #2a2540;
+    --mint: #62ffe0;
+    --gold: #ffd857;
+    --coral: #ff8566;
+    --pink: #ff9fc7;
+    --paper: #eceafb;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  .page {
+    width: 728px;
+    max-width: 100%;
+    margin: 0 auto;
+    padding: 4px 0 12px;
+  }
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 0 0 12px;
+    padding: 16px;
+    background: var(--card, rgba(128, 128, 148, 0.08));
+    border: 1px solid var(--border, rgba(128, 128, 148, 0.24));
+    border-radius: var(--radius, 12px);
+  }
+  .header-text h1 {
+    margin: 0 0 3px;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+  .header-text p {
+    margin: 0;
+    font-size: 12px;
+    color: var(--muted-foreground, #6d6882);
+    line-height: 1.4;
+  }
+  .toggle-btn {
+    flex: none;
+    cursor: pointer;
+    font: 600 11px/1 ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    letter-spacing: 0.04em;
+    padding: 7px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--border, rgba(128, 128, 148, 0.35));
+    background: transparent;
+    color: inherit;
+    transition: border-color 140ms ease, background-color 140ms ease, color 140ms ease;
+  }
+  .toggle-btn:hover {
+    border-color: var(--mint);
+  }
+  .toggle-btn[aria-pressed="true"] {
+    border-color: var(--mint);
+    background: var(--ink);
+    color: var(--mint);
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .card {
+    background: var(--card, rgba(128, 128, 148, 0.08));
+    border: 1px solid var(--border, rgba(128, 128, 148, 0.24));
+    border-radius: var(--radius, 12px);
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .card.is-recommended {
+    border-color: rgba(98, 255, 224, 0.55);
+  }
+  .card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .card h2 {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+  .badge {
+    font: 700 10px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 4px 8px;
+    border-radius: 999px;
+    background: var(--ink);
+    color: var(--mint);
+    border: 1px solid rgba(98, 255, 224, 0.45);
+    white-space: nowrap;
+  }
+  .card p.idea {
+    margin: -6px 0 0;
+    font-size: 12px;
+    line-height: 1.42;
+    color: var(--muted-foreground, #6d6882);
+    min-height: 34px;
+  }
+
+  .showcase {
+    display: flex;
+    align-items: stretch;
+    gap: 16px;
+  }
+  .primary-wrap {
+    flex: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+  }
+  .primary-wrap svg {
+    width: 132px;
+    height: 132px;
+    display: block;
+    filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.36));
+  }
+  .side-col {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 2px 0;
+  }
+  .adaptive-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .adaptive-row svg {
+    width: 58px;
+    height: 58px;
+    display: block;
+    flex: none;
+    filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.3));
+  }
+  .adaptive-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .adaptive-meta strong {
+    font-size: 11px;
+    font-weight: 600;
+  }
+  .adaptive-meta span {
+    font: 500 10px/1.3 ui-monospace, SFMono-Regular, Menlo, monospace;
+    color: var(--muted-foreground, #6d6882);
+  }
+
+  .small-row {
+    display: flex;
+    align-items: flex-end;
+    gap: 14px;
+  }
+  .size-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+  }
+  .size-item svg {
+    display: block;
+    filter: drop-shadow(0 3px 7px rgba(0, 0, 0, 0.28));
+  }
+  .cap {
+    font: 600 10px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+    color: var(--muted-foreground, #6d6882);
+  }
+
+  .safe-ring {
+    opacity: 0;
+    transition: opacity 140ms ease;
+    pointer-events: none;
+  }
+  .show-safe .safe-ring {
+    opacity: 1;
+  }
+
+  .rec {
+    margin-top: 12px;
+    padding: 16px;
+    background: var(--ink);
+    color: var(--paper);
+    border: 1px solid rgba(98, 255, 224, 0.42);
+    border-radius: var(--radius, 12px);
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .rec-mark {
+    flex: none;
+    width: 44px;
+    height: 44px;
+  }
+  .rec-mark svg {
+    width: 44px;
+    height: 44px;
+    display: block;
+  }
+  .rec-body {
+    font-size: 12.5px;
+    line-height: 1.45;
+  }
+  .rec-body strong {
+    color: var(--mint);
+    font-weight: 700;
+  }
+
+  @media (max-width: 600px) {
+    .grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="page" id="page">
+  <div class="header">
+    <div class="header-text">
+      <h1>BitCaster — Ghost Circuit "BC" Icon Variations</h1>
+      <p>Six vector-drawable explorations: readable BC, cast signal inside the C, deeper PCB craft, all core art inside the 66% adaptive safe zone.</p>
+    </div>
+    <button class="toggle-btn" id="safeToggle" type="button" aria-pressed="false">66% safe zone</button>
+  </div>
+
+  <div class="grid" id="grid"></div>
+
+  <div class="rec" id="rec"></div>
+</div>
+
+<script>
+const G = {
+  B: ["11110", "10001", "10001", "11110", "10001", "10001", "11110"],
+  C: ["01111", "10000", "10000", "10000", "10000", "10000", "01111"],
+};
+
+function arc(cx, cy, r, a0, a1) {
+  const rad = a => a * Math.PI / 180;
+  const x0 = cx + r * Math.cos(rad(a0));
+  const y0 = cy + r * Math.sin(rad(a0));
+  const x1 = cx + r * Math.cos(rad(a1));
+  const y1 = cy + r * Math.sin(rad(a1));
+  const large = ((a1 - a0 + 360) % 360) > 180 ? 1 : 0;
+  return `M${x0.toFixed(2)} ${y0.toFixed(2)} A${r.toFixed(2)} ${r.toFixed(2)} 0 ${large} 1 ${x1.toFixed(2)} ${y1.toFixed(2)}`;
+}
+
+function wrapIcon(id, shape, defs, body) {
+  const clip = shape === "circle"
+    ? `<circle cx="50" cy="50" r="50"/>`
+    : `<rect width="100" height="100" rx="22"/>`;
+  const rim = shape === "circle"
+    ? `<circle cx="50" cy="50" r="49.25" fill="none" stroke="#62ffe0" stroke-opacity="0.14" stroke-width="1.2"/>`
+    : `<rect x="0.75" y="0.75" width="98.5" height="98.5" rx="21.25" fill="none" stroke="#62ffe0" stroke-opacity="0.14" stroke-width="1.2"/>`;
+  const safeOverlay = `<circle class="safe-ring" cx="50" cy="50" r="33" fill="none" stroke="#ff9fc7" stroke-width="1" stroke-dasharray="3 2.5" stroke-opacity="0.85"/>`;
+  return `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+    <defs>${defs}<clipPath id="cl_${id}">${clip}</clipPath></defs>
+    <g clip-path="url(#cl_${id})">${body}${rim}${safeOverlay}</g>
+  </svg>`;
+}
+
+// =========================================================================
+// 1. TRACE DIRECT — Copper-routed 45° PCB BC with via joints & RF arcs in C
+// =========================================================================
+function iconTraceDirect(id, shape) {
+  const defs = `
+    <radialGradient id="bg1_${id}" cx="0.34" cy="0.28" r="0.9">
+      <stop offset="0" stop-color="#2a2540"/>
+      <stop offset="0.58" stop-color="#151424"/>
+      <stop offset="1" stop-color="#0e0e18"/>
+    </radialGradient>
+    <radialGradient id="gl1_${id}" cx="0.5" cy="0.5" r="0.44">
+      <stop offset="0" stop-color="#62ffe0" stop-opacity="0.16"/>
+      <stop offset="1" stop-color="#62ffe0" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="gd1_${id}" cx="0.68" cy="0.5" r="0.22">
+      <stop offset="0" stop-color="#ffd857" stop-opacity="0.2"/>
+      <stop offset="1" stop-color="#ffd857" stop-opacity="0"/>
+    </radialGradient>
+  `;
+
+  const bgTraces = `
+    <g fill="#2a2540" opacity="0.35">
+      <polygon points="0,0 24,0 16,8 0,8"/>
+      <polygon points="100,100 72,100 82,90 100,90"/>
+    </g>
+    <g stroke="#62ffe0" stroke-opacity="0.17" stroke-width="1.35" fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M0 16 H18 L25 9 H48"/>
+      <path d="M0 24 H14 L20 18 H34"/>
+      <path d="M100 15 H78 L71 22 H60"/>
+      <path d="M100 83 H80 L72 91 H46"/>
+      <path d="M10 100 V82 L18 74 H28"/>
+      <path d="M90 0 V10 L82 18"/>
+      <path d="M0 64 H10 L15 59"/>
+      <path d="M100 42 H90 L86 46"/>
+    </g>
+    <g fill="#0e0e18" stroke="#62ffe0" stroke-opacity="0.26" stroke-width="1.2">
+      <circle cx="48" cy="9" r="2.1"/>
+      <circle cx="34" cy="18" r="1.8"/>
+      <circle cx="60" cy="22" r="1.9"/>
+      <circle cx="46" cy="91" r="2.1"/>
+      <circle cx="28" cy="74" r="1.8"/>
+      <circle cx="15" cy="59" r="1.7"/>
+      <circle cx="86" cy="46" r="1.7"/>
+    </g>
+    <g stroke="#62ffe0" stroke-opacity="0.3" stroke-width="1.35" fill="none" stroke-linejoin="round">
+      <path d="M25 35 L16 26 V16"/>
+      <path d="M25 65 L14 76 H0"/>
+      <path d="M59 35 L52 28 V14"/>
+      <path d="M59 65 L66 72 V86 L72 92"/>
+      <path d="M74 35 L83 26 H100"/>
+      <path d="M74 65 L83 74 H100"/>
+    </g>
+    <g fill="#0e0e18" stroke="#62ffe0" stroke-opacity="0.42" stroke-width="1.2">
+      <circle cx="52" cy="14" r="2.2"/>
+      <circle cx="72" cy="92" r="2.1"/>
+    </g>
+  `;
+
+  const pathB = "M25 35 V65 M25 35 H39 L43 39 V46 L39 50 H25 M25 50 H40 L44 54 V61 L40 65 H25";
+  const pathC = "M74 35 H59 L54.5 39.5 V60.5 L59 65 H74";
+
+  const letters = `
+    <g fill="none" stroke="#62ffe0" stroke-opacity="0.2" stroke-width="9.4" stroke-linecap="round" stroke-linejoin="round">
+      <path d="${pathB}"/><path d="${pathC}"/>
+    </g>
+    <g fill="none" stroke="#62ffe0" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="${pathB}"/><path d="${pathC}"/>
+    </g>
+    <g fill="none" stroke="#dcfff8" stroke-opacity="0.4" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+      <path d="${pathB}"/><path d="${pathC}"/>
+    </g>
+    <g fill="#62ffe0">
+      <circle cx="25" cy="35" r="3.2"/>
+      <circle cx="25" cy="50" r="3.1"/>
+      <circle cx="25" cy="65" r="3.2"/>
+      <circle cx="74" cy="35" r="3.2"/>
+      <circle cx="74" cy="65" r="3.2"/>
+    </g>
+    <g fill="#0e0e18">
+      <circle cx="25" cy="35" r="1.2"/>
+      <circle cx="25" cy="50" r="1.1"/>
+      <circle cx="25" cy="65" r="1.2"/>
+      <circle cx="74" cy="35" r="1.2"/>
+      <circle cx="74" cy="65" r="1.2"/>
+    </g>
+  `;
+
+  const a1 = arc(63.5, 50, 7.0, -44, 44);
+  const a2 = arc(63.5, 50, 12.4, -38, 38);
+  const signal = `
+    <circle cx="63.5" cy="50" r="4.6" fill="#ffd857" opacity="0.22"/>
+    <g fill="none" stroke="#ffd857" stroke-opacity="0.22" stroke-width="5.6" stroke-linecap="round">
+      <path d="${a1}"/><path d="${a2}"/>
+    </g>
+    <g fill="none" stroke="#ffd857" stroke-width="2.9" stroke-linecap="round">
+      <path d="${a1}"/><path d="${a2}"/>
+    </g>
+    <circle cx="63.5" cy="50" r="2.8" fill="#ffd857"/>
+    <circle cx="63.5" cy="50" r="0.95" fill="#0e0e18"/>
+  `;
+
+  return wrapIcon(id, shape, defs,
+    `<rect width="100" height="100" fill="url(#bg1_${id})"/>
+     <rect width="100" height="100" fill="url(#gl1_${id})"/>
+     <rect width="100" height="100" fill="url(#gd1_${id})"/>
+     ${bgTraces}${letters}${signal}`
+  );
+}
+
+// =========================================================================
+// 2. PIXEL DIE — Chunky 5x7 pixel BC on translucent IC chip + pixel waves
+// =========================================================================
+function iconPixelDie(id, shape) {
+  const defs = `
+    <radialGradient id="bg2_${id}" cx="0.35" cy="0.3" r="0.92">
+      <stop offset="0" stop-color="#282240"/>
+      <stop offset="1" stop-color="#0e0e18"/>
+    </radialGradient>
+    <linearGradient id="die2_${id}" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#221e35"/>
+      <stop offset="1" stop-color="#11101b"/>
+    </linearGradient>
+    <radialGradient id="gl2_${id}" cx="0.5" cy="0.5" r="0.4">
+      <stop offset="0" stop-color="#62ffe0" stop-opacity="0.14"/>
+      <stop offset="1" stop-color="#62ffe0" stop-opacity="0"/>
+    </radialGradient>
+  `;
+
+  const pinXs = [27, 34.7, 42.3, 50, 57.7, 65.3, 73];
+  const pins = pinXs.map((px, i) => `
+    <rect x="${(px - 1.4).toFixed(1)}" y="21.5" width="2.8" height="5.8" rx="0.8" fill="${i === 0 || i === 6 ? "#ffd857" : "#62ffe0"}" opacity="0.46"/>
+    <rect x="${(px - 1.4).toFixed(1)}" y="72.7" width="2.8" height="5.8" rx="0.8" fill="${i === 3 ? "#ffd857" : "#62ffe0"}" opacity="0.46"/>
+  `).join("");
+
+  const traces = `
+    <g stroke="#62ffe0" stroke-opacity="0.2" stroke-width="1.3" fill="none" stroke-linejoin="round">
+      <path d="M27 22 V13 L19 5 H0"/>
+      <path d="M34.7 22 V12 L29 6 V0"/>
+      <path d="M42.3 22 V9 H46 V0"/>
+      <path d="M57.7 22 V10 L64 4 V0"/>
+      <path d="M65.3 22 V13 L74 5 H100"/>
+      <path d="M73 22 V16 L81 8 H100"/>
+      <path d="M27 78 V86 L18 95 H0"/>
+      <path d="M34.7 78 V88 L28 95 V100"/>
+      <path d="M50 78 V91 L45 96 V100"/>
+      <path d="M65.3 78 V87 L73 95 H100"/>
+      <path d="M73 78 V84 L82 93 H100"/>
+      <path d="M19 38 H9 L4 33 H0"/>
+      <path d="M19 62 H10 L5 67 H0"/>
+      <path d="M81 38 H91 L96 33 H100"/>
+      <path d="M81 62 H90 L95 67 H100"/>
+    </g>
+    <g fill="#0e0e18" stroke="#62ffe0" stroke-opacity="0.32" stroke-width="1.15">
+      <circle cx="19" cy="5" r="1.9"/><circle cx="74" cy="5" r="1.9"/>
+      <circle cx="18" cy="95" r="1.9"/><circle cx="73" cy="95" r="1.9"/>
+      <circle cx="9" cy="38" r="1.6"/><circle cx="91" cy="38" r="1.6"/>
+      <circle cx="10" cy="62" r="1.6"/><circle cx="90" cy="62" r="1.6"/>
+    </g>
+  `;
+
+  const die = `
+    <rect x="19" y="27" width="62" height="46" rx="7" fill="url(#die2_${id})" stroke="#62ffe0" stroke-opacity="0.28" stroke-width="1.2"/>
+    <path d="M19 46 A4 4 0 0 1 19 54" fill="#0e0e18" stroke="#62ffe0" stroke-opacity="0.24" stroke-width="1"/>
+    <circle cx="24" cy="31.5" r="1.2" fill="#ffd857" opacity="0.65"/>
+  `;
+
+  const s = 4.6, ps = 4.15;
+  let halos = "", pix = "", hi = "";
+  const drawChar = (ch, ox, oy) => {
+    G[ch].forEach((row, r) => [...row].forEach((v, c) => {
+      if (v === "1") {
+        const x = ox + c * s, y = oy + r * s;
+        halos += `<rect x="${(x - 0.6).toFixed(2)}" y="${(y - 0.6).toFixed(2)}" width="${(ps + 1.2).toFixed(2)}" height="${(ps + 1.2).toFixed(2)}" rx="1.1" fill="#62ffe0" opacity="0.18"/>`;
+        pix += `<rect x="${x.toFixed(2)}" y="${y.toFixed(2)}" width="${ps}" height="${ps}" rx="0.55" fill="#62ffe0"/>`;
+        hi += `<rect x="${(x + 0.5).toFixed(2)}" y="${(y + 0.45).toFixed(2)}" width="${(ps - 1).toFixed(2)}" height="0.95" rx="0.3" fill="#e2fff9" opacity="0.38"/>`;
+      }
+    }));
+  };
+  drawChar("B", 24.5, 33.9);
+  drawChar("C", 52.1, 33.9);
+
+  // Stepped 8-bit gold pixel cast signal strictly inside C
+  const sigPts = [
+    [59.8, 48.3, 3.4],
+    [65.8, 44.9, 2.7], [67.5, 48.65, 2.7], [65.8, 52.4, 2.7],
+    [70.8, 41.6, 2.7], [72.8, 45.1, 2.7], [73.9, 48.65, 2.7], [72.8, 52.2, 2.7], [70.8, 55.7, 2.7]
+  ];
+  const sigHalo = sigPts.map(([x, y, w]) =>
+    `<rect x="${(x - 0.65).toFixed(2)}" y="${(y - 0.65).toFixed(2)}" width="${(w + 1.3).toFixed(2)}" height="${(w + 1.3).toFixed(2)}" rx="0.9" fill="#ffd857" opacity="0.22"/>`
+  ).join("");
+  const sigPix = sigPts.map(([x, y, w]) =>
+    `<rect x="${x.toFixed(2)}" y="${y.toFixed(2)}" width="${w}" height="${w}" rx="0.45" fill="#ffd857"/>`
+  ).join("");
+
+  const scan = [...Array(12)].map((_, i) =>
+    `<rect x="20" y="${29 + i * 3.6}" width="60" height="1.1" fill="#000" opacity="0.16"/>`
+  ).join("");
+
+  return wrapIcon(id, shape, defs,
+    `<rect width="100" height="100" fill="url(#bg2_${id})"/>
+     ${traces}${pins}${die}
+     <rect width="100" height="100" fill="url(#gl2_${id})"/>
+     ${halos}${pix}${hi}${sigHalo}${sigPix}${scan}`
+  );
+}
+
+// =========================================================================
+// 3. SOLDER BUS — Evolved Concept A: wired pixel BC + pocket cast arcs in C
+// =========================================================================
+function iconSolderBus(id, shape) {
+  const defs = `
+    <radialGradient id="bg3_${id}" cx="0.32" cy="0.26" r="0.92">
+      <stop offset="0" stop-color="#2c2646"/>
+      <stop offset="0.62" stop-color="#151423"/>
+      <stop offset="1" stop-color="#0e0e18"/>
+    </radialGradient>
+    <radialGradient id="gl3_${id}" cx="0.5" cy="0.5" r="0.42">
+      <stop offset="0" stop-color="#62ffe0" stop-opacity="0.15"/>
+      <stop offset="1" stop-color="#62ffe0" stop-opacity="0"/>
+    </radialGradient>
+  `;
+
+  const board = `
+    <polygon points="0,0 56,0 18,100 0,100" fill="#eceafb" opacity="0.028"/>
+    <g stroke="#62ffe0" stroke-opacity="0.16" stroke-width="1.3" fill="none" stroke-linejoin="round">
+      <path d="M0 14 H22 L30 6 H68"/>
+      <path d="M0 22 H16 L24 14 H44"/>
+      <path d="M100 18 H84 L76 10 H54"/>
+      <path d="M100 84 H76 L68 92 H34"/>
+      <path d="M0 86 H18 L26 78 H38"/>
+      <path d="M10 0 V14"/>
+      <path d="M90 100 V84"/>
+    </g>
+    <g fill="#0e0e18" stroke="#62ffe0" stroke-opacity="0.28" stroke-width="1.2">
+      <circle cx="68" cy="6" r="2"/><circle cx="44" cy="14" r="1.8"/>
+      <circle cx="54" cy="10" r="1.8"/><circle cx="34" cy="92" r="2"/>
+      <circle cx="38" cy="78" r="1.8"/>
+    </g>
+    <g stroke="#62ffe0" stroke-opacity="0.3" stroke-width="1.4" fill="none" stroke-linejoin="round">
+      <path d="M24 35 L15 26 H0"/>
+      <path d="M24 64 L14 74 V100"/>
+      <path d="M73 35 L82 26 H100"/>
+      <path d="M73 64 L82 73 V100"/>
+      <path d="M54 35 L48 29 V18"/>
+      <path d="M54 64 L54 76 L60 82 H72"/>
+    </g>
+    <g fill="#ffd857" opacity="0.32">
+      <rect x="46" y="16" width="4" height="2.4" rx="0.6"/>
+      <rect x="72" y="80.8" width="4.4" height="2.4" rx="0.6"/>
+      <rect x="85" y="47" width="3" height="6" rx="0.7"/>
+      <rect x="12" y="47" width="3" height="6" rx="0.7"/>
+    </g>
+  `;
+
+  const s = 4.8, ps = 4.55;
+  let halos = "", pix = "";
+  const drawChar = (ch, ox, oy) => {
+    G[ch].forEach((row, r) => [...row].forEach((v, c) => {
+      if (v === "1") {
+        const x = ox + c * s, y = oy + r * s;
+        halos += `<rect x="${(x - 0.55).toFixed(2)}" y="${(y - 0.55).toFixed(2)}" width="${(ps + 1.1).toFixed(2)}" height="${(ps + 1.1).toFixed(2)}" rx="0.9" fill="#62ffe0" opacity="0.18"/>`;
+        pix += `<rect x="${x.toFixed(2)}" y="${y.toFixed(2)}" width="${ps}" height="${ps}" rx="0.45" fill="#62ffe0"/>`;
+      }
+    }));
+  };
+  drawChar("B", 22.2, 33.2);
+  drawChar("C", 51.8, 33.2);
+
+  // Classic quarter-arc cast signal tucked cleanly in C's lower-left pocket
+  const qa1 = arc(61.8, 57.2, 7.3, -88, -2);
+  const qa2 = arc(61.8, 57.2, 12.8, -88, -2);
+  const signal = `
+    <rect x="59.2" y="54.6" width="5.2" height="5.2" rx="1" fill="#ffd857" opacity="0.22"/>
+    <g fill="none" stroke="#ffd857" stroke-opacity="0.22" stroke-width="5.6" stroke-linecap="round">
+      <path d="${qa1}"/><path d="${qa2}"/>
+    </g>
+    <g fill="none" stroke="#ffd857" stroke-width="2.9" stroke-linecap="round">
+      <path d="${qa1}"/><path d="${qa2}"/>
+    </g>
+    <rect x="60.0" y="55.4" width="3.7" height="3.7" rx="0.6" fill="#ffd857"/>
+  `;
+
+  const scan = [...Array(25)].map((_, i) =>
+    `<rect y="${i * 4}" width="100" height="1.2" fill="#000" opacity="0.14"/>`
+  ).join("");
+
+  return wrapIcon(id, shape, defs,
+    `<rect width="100" height="100" fill="url(#bg3_${id})"/>
+     <rect width="100" height="100" fill="url(#gl3_${id})"/>
+     ${board}${halos}${pix}${scan}${signal}`
+  );
+}
+
+// =========================================================================
+// 4. GHOST LAYERS — Stacked translucent PCB planes + gold-to-coral wave
+// =========================================================================
+function iconGhostLayers(id, shape) {
+  const defs = `
+    <radialGradient id="bg4_${id}" cx="0.38" cy="0.28" r="0.9">
+      <stop offset="0" stop-color="#2a2244"/>
+      <stop offset="0.6" stop-color="#141322"/>
+      <stop offset="1" stop-color="#0e0e18"/>
+    </radialGradient>
+    <radialGradient id="gl4_${id}" cx="0.48" cy="0.5" r="0.42">
+      <stop offset="0" stop-color="#62ffe0" stop-opacity="0.14"/>
+      <stop offset="1" stop-color="#62ffe0" stop-opacity="0"/>
+    </radialGradient>
+  `;
+
+  // Rear copper layer (pink/purple depth) + front copper layer (mint) + silkscreen fiducials
+  const layers = `
+    <g fill="#2a2540" opacity="0.5">
+      <polygon points="0,30 14,30 22,22 22,0 0,0"/>
+      <polygon points="100,70 86,70 78,78 78,100 100,100"/>
+    </g>
+    <g stroke="#ff9fc7" stroke-opacity="0.12" stroke-width="2.2" fill="none" stroke-linejoin="round">
+      <path d="M0 44 H16 L28 32 V0"/>
+      <path d="M100 56 H84 L72 68 V100"/>
+      <path d="M36 100 V80 L48 68"/>
+      <path d="M64 0 V20 L52 32"/>
+    </g>
+    <g stroke="#62ffe0" stroke-opacity="0.18" stroke-width="1.3" fill="none" stroke-linejoin="round">
+      <path d="M0 18 H22 L30 26 H44"/>
+      <path d="M0 78 H16 L24 70"/>
+      <path d="M100 22 H82 L74 30"/>
+      <path d="M100 82 H78 L70 74 H56"/>
+      <path d="M40 0 V12 L46 18 H62"/>
+      <path d="M60 100 V88 L54 82 H38"/>
+    </g>
+    <g fill="#0e0e18" stroke="#ffd857" stroke-opacity="0.3" stroke-width="1.2">
+      <circle cx="44" cy="26" r="1.9"/><circle cx="56" cy="74" r="1.9"/>
+      <circle cx="62" cy="18" r="1.9"/><circle cx="38" cy="82" r="1.9"/>
+    </g>
+    <g stroke="#eceafb" stroke-opacity="0.2" stroke-width="1.1" fill="none">
+      <path d="M16 30 V24 H22"/>
+      <path d="M84 30 V24 H78"/>
+      <path d="M16 70 V76 H22"/>
+      <path d="M84 70 V76 H78"/>
+    </g>
+  `;
+
+  const pathB = "M22 33 H40.5 L45 37.5 V45.5 L41.5 49.5 L45.5 53.5 V62.5 L41 67 H22 Z M28 38.8 H37.2 L39.2 40.8 V44.5 L37.2 46.5 H28 Z M28 52.8 H37.8 L39.8 54.8 V59.2 L37.8 61.2 H28 Z";
+  const pathC = "M76 33 H57.5 L52 38.5 V61.5 L57.5 67 H76 V61 H59.5 L58 59.5 V40.5 L59.5 39 H76 Z";
+
+  const letters = `
+    <g fill="#62ffe0" fill-rule="evenodd" opacity="0.18" transform="translate(0 0)">
+      <path d="${pathB}" stroke="#62ffe0" stroke-width="2.6" stroke-linejoin="round"/>
+      <path d="${pathC}" stroke="#62ffe0" stroke-width="2.6" stroke-linejoin="round"/>
+    </g>
+    <g fill="#62ffe0" fill-rule="evenodd">
+      <path d="${pathB}"/>
+      <path d="${pathC}"/>
+    </g>
+    <g stroke="#0e0e18" stroke-opacity="0.32" stroke-width="1.05" fill="none">
+      <path d="M25 36 V64"/>
+      <path d="M55 41 V59"/>
+    </g>
+  `;
+
+  const a1 = arc(64.0, 50, 6.8, -44, 44);
+  const a2 = arc(64.0, 50, 12.2, -34, 34);
+  const signal = `
+    <polygon points="64,45.8 68.2,50 64,54.2 59.8,50" fill="#ffd857" opacity="0.22"/>
+    <path d="${a1}" fill="none" stroke="#ffd857" stroke-opacity="0.22" stroke-width="5.5" stroke-linecap="round"/>
+    <path d="${a2}" fill="none" stroke="#ff8566" stroke-opacity="0.24" stroke-width="5.5" stroke-linecap="round"/>
+    <path d="${a1}" fill="none" stroke="#ffd857" stroke-width="2.9" stroke-linecap="round"/>
+    <path d="${a2}" fill="none" stroke="#ff8566" stroke-width="2.9" stroke-linecap="round"/>
+    <polygon points="64,47.1 66.9,50 64,52.9 61.1,50" fill="#ffd857"/>
+  `;
+
+  return wrapIcon(id, shape, defs,
+    `<rect width="100" height="100" fill="url(#bg4_${id})"/>
+     <rect width="100" height="100" fill="url(#gl4_${id})"/>
+     ${layers}${letters}${signal}`
+  );
+}
+
+// =========================================================================
+// 5. VIA MATRIX — SMD solder-pad & micro-jumper BC on perfboard mesh
+// =========================================================================
+function iconViaMatrix(id, shape) {
+  const defs = `
+    <radialGradient id="bg5_${id}" cx="0.36" cy="0.3" r="0.9">
+      <stop offset="0" stop-color="#26213c"/>
+      <stop offset="1" stop-color="#0e0e18"/>
+    </radialGradient>
+    <radialGradient id="gl5_${id}" cx="0.5" cy="0.5" r="0.43">
+      <stop offset="0" stop-color="#62ffe0" stop-opacity="0.16"/>
+      <stop offset="1" stop-color="#62ffe0" stop-opacity="0"/>
+    </radialGradient>
+  `;
+
+  // Perfboard unlit via grid
+  let gridDots = "";
+  for (let gx = 10; gx <= 90; gx += 8) {
+    for (let gy = 10; gy <= 90; gy += 8) {
+      gridDots += `<circle cx="${gx}" cy="${gy}" r="1.05" fill="#62ffe0" opacity="0.1"/>`;
+    }
+  }
+
+  const busTraces = `
+    <g stroke="#62ffe0" stroke-opacity="0.18" stroke-width="1.25" fill="none" stroke-linejoin="round">
+      <path d="M2 18 H18 L26 10 H50"/>
+      <path d="M98 18 H82 L74 10 H58"/>
+      <path d="M2 82 H18 L26 90 H50"/>
+      <path d="M98 82 H82 L74 90 H58"/>
+      <path d="M10 34 V58 L18 66"/>
+      <path d="M90 34 V58 L82 66"/>
+    </g>
+    <g fill="#0e0e18" stroke="#ffd857" stroke-opacity="0.32" stroke-width="1.2">
+      <circle cx="18" cy="18" r="2.2"/><circle cx="82" cy="18" r="2.2"/>
+      <circle cx="18" cy="82" r="2.2"/><circle cx="82" cy="82" r="2.2"/>
+    </g>
+  `;
+
+  // Build B and C from SMD pads linked by copper jumper bridges
+  const s = 4.8;
+  let jumpers = "", padHalos = "", pads = "", domes = "";
+  const buildMatrixChar = (ch, ox, oy) => {
+    const rows = G[ch];
+    const center = (r, c) => [ox + c * s + 2.25, oy + r * s + 2.25];
+    for (let r = 0; r < 7; r++) {
+      for (let c = 0; c < 5; c++) {
+        if (rows[r][c] !== "1") continue;
+        const [x, y] = center(r, c);
+        if (c + 1 < 5 && rows[r][c + 1] === "1") {
+          const [x2, y2] = center(r, c + 1);
+          jumpers += `<line x1="${x.toFixed(2)}" y1="${y.toFixed(2)}" x2="${x2.toFixed(2)}" y2="${y2.toFixed(2)}"/>`;
+        }
+        if (r + 1 < 7 && rows[r + 1][c] === "1") {
+          const [x2, y2] = center(r + 1, c);
+          jumpers += `<line x1="${x.toFixed(2)}" y1="${y.toFixed(2)}" x2="${x2.toFixed(2)}" y2="${y2.toFixed(2)}"/>`;
+        }
+        padHalos += `<rect x="${(x - 2.65).toFixed(2)}" y="${(y - 2.65).toFixed(2)}" width="5.3" height="5.3" rx="1.9" fill="#62ffe0" opacity="0.18"/>`;
+        pads += `<rect x="${(x - 1.95).toFixed(2)}" y="${(y - 1.95).toFixed(2)}" width="3.9" height="3.9" rx="1.35" fill="#62ffe0"/>`;
+        domes += `<circle cx="${x.toFixed(2)}" cy="${y.toFixed(2)}" r="0.72" fill="#ecfffb" opacity="0.5"/>`;
+      }
+    }
+  };
+  buildMatrixChar("B", 22.2, 33.2);
+  buildMatrixChar("C", 51.8, 33.2);
+
+  const a1 = arc(63.6, 50, 7.1, -46, 46);
+  const a2 = arc(63.6, 50, 12.4, -40, 40);
+  const signal = `
+    <circle cx="63.6" cy="50" r="4.5" fill="#ffd857" opacity="0.22"/>
+    <g fill="none" stroke="#ffd857" stroke-opacity="0.22" stroke-width="5.4" stroke-linecap="round">
+      <path d="${a1}"/><path d="${a2}"/>
+    </g>
+    <g fill="none" stroke="#ffd857" stroke-width="2.8" stroke-linecap="round">
+      <path d="${a1}"/><path d="${a2}"/>
+    </g>
+    <circle cx="63.6" cy="50" r="2.8" fill="#ffd857"/>
+    <circle cx="63.6" cy="50" r="1.05" fill="#fff6d1"/>
+  `;
+
+  return wrapIcon(id, shape, defs,
+    `<rect width="100" height="100" fill="url(#bg5_${id})"/>
+     ${gridDots}${busTraces}
+     <rect width="100" height="100" fill="url(#gl5_${id})"/>
+     ${padHalos}
+     <g stroke="#62ffe0" stroke-width="2.75" stroke-linecap="round" opacity="0.9">${jumpers}</g>
+     ${pads}${domes}${signal}`
+  );
+}
+
+// =========================================================================
+// 6. EDGE CONNECTOR — Gold PCB fingers + differential traces + waveguide BC
+// =========================================================================
+function iconEdgeConnector(id, shape) {
+  const defs = `
+    <radialGradient id="bg6_${id}" cx="0.34" cy="0.24" r="0.95">
+      <stop offset="0" stop-color="#2a2540"/>
+      <stop offset="0.58" stop-color="#141222"/>
+      <stop offset="1" stop-color="#0e0e18"/>
+    </radialGradient>
+    <linearGradient id="fg6_${id}" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffd857" stop-opacity="0.46"/>
+      <stop offset="1" stop-color="#ffd857" stop-opacity="0.14"/>
+    </linearGradient>
+    <radialGradient id="gl6_${id}" cx="0.52" cy="0.5" r="0.44">
+      <stop offset="0" stop-color="#62ffe0" stop-opacity="0.16"/>
+      <stop offset="1" stop-color="#62ffe0" stop-opacity="0"/>
+    </radialGradient>
+  `;
+
+  // Differential-pair PCB traces around top and sides
+  const diffTraces = `
+    <g stroke="#62ffe0" stroke-opacity="0.16" stroke-width="1.2" fill="none" stroke-linejoin="round">
+      <path d="M0 14 H22 L30 6 H58"/>
+      <path d="M0 17.5 H20.5 L28.5 9.5 H54"/>
+      <path d="M100 16 H78 L70 24 H60"/>
+      <path d="M100 19.5 H79.5 L71.5 27.5 H64"/>
+      <path d="M0 58 H11 L15 54"/>
+      <path d="M0 61.5 H12.5 L16.5 57.5"/>
+      <path d="M100 48 H89 L85 52"/>
+    </g>
+    <g fill="#0e0e18" stroke="#62ffe0" stroke-opacity="0.28" stroke-width="1.15">
+      <circle cx="58" cy="6" r="1.8"/><circle cx="54" cy="9.5" r="1.6"/>
+      <circle cx="60" cy="24" r="1.6"/><circle cx="64" cy="27.5" r="1.6"/>
+      <circle cx="15" cy="54" r="1.6"/><circle cx="85" cy="52" r="1.7"/>
+    </g>
+  `;
+
+  // Retro gold PCB edge-connector fingers along the bottom rim (outside safe zone)
+  const fingerXs = [23, 33, 43, 53, 63, 73];
+  const fingers = fingerXs.map((fx, i) => `
+    <rect x="${fx}" y="86" width="5.2" height="16" rx="1.6" fill="url(#fg6_${id})"/>
+    <path d="M${(fx + 2.6).toFixed(1)} 86 V79 ${i < 3 ? `L${(fx - 2.4).toFixed(1)} 74` : `L${(fx + 7.6).toFixed(1)} 74`}"
+      fill="none" stroke="#ffd857" stroke-opacity="0.22" stroke-width="1.15"/>
+    <circle cx="${(i < 3 ? fx - 2.4 : fx + 7.6).toFixed(1)}" cy="74" r="1.35" fill="#0e0e18" stroke="#ffd857" stroke-opacity="0.32" stroke-width="1"/>
+  `).join("");
+
+  const pathB = "M24 32.5 H40.5 L45 37 V45.5 L41.5 49.5 L45.5 53.5 V63 L41 67.5 H24 L22 65.5 V34.5 Z M28.2 38.5 H37.3 L39.2 40.4 V44.6 L37.3 46.5 H28.2 Z M28.2 52.8 H38 L39.9 54.7 V59.5 L38 61.4 H28.2 Z";
+  const pathC = "M77 32.5 H57.5 L52 38 V62 L57.5 67.5 H77 L74.4 61.3 H59.6 L58.2 59.9 V40.1 L59.6 38.7 H74.4 Z";
+
+  const letters = `
+    <g fill="#62ffe0" fill-rule="evenodd" opacity="0.18">
+      <path d="${pathB}" stroke="#62ffe0" stroke-width="2.8" stroke-linejoin="round"/>
+      <path d="${pathC}" stroke="#62ffe0" stroke-width="2.8" stroke-linejoin="round"/>
+    </g>
+    <g fill="#62ffe0" fill-rule="evenodd">
+      <path d="${pathB}"/>
+      <path d="${pathC}"/>
+    </g>
+    <g stroke="#e0fff8" stroke-opacity="0.34" stroke-width="1.1" fill="none">
+      <path d="M24.5 34.2 H39.8"/>
+      <path d="M58 34.2 H75.5"/>
+    </g>
+  `;
+
+  const a1 = arc(64.0, 50, 7.4, -44, 44);
+  const a2 = arc(64.0, 50, 13.0, -38, 38);
+  const a3 = arc(64.0, 50, 17.8, -25, 25);
+  const signal = `
+    <circle cx="64.0" cy="50" r="4.8" fill="#ffd857" opacity="0.22"/>
+    <g fill="none" stroke="#ffd857" stroke-opacity="0.22" stroke-width="5.8" stroke-linecap="round">
+      <path d="${a1}"/><path d="${a2}"/>
+    </g>
+    <g fill="none" stroke="#ffd857" stroke-width="3.0" stroke-linecap="round">
+      <path d="${a1}"/><path d="${a2}"/>
+    </g>
+    <path d="${a3}" fill="none" stroke="#ffd857" stroke-opacity="0.3" stroke-width="1.5" stroke-linecap="round"/>
+    <circle cx="64.0" cy="50" r="2.85" fill="#ffd857"/>
+    <circle cx="64.0" cy="50" r="1.05" fill="#fff6d1"/>
+  `;
+
+  return wrapIcon(id, shape, defs,
+    `<rect width="100" height="100" fill="url(#bg6_${id})"/>
+     <rect width="100" height="100" fill="url(#gl6_${id})"/>
+     ${diffTraces}${fingers}${letters}${signal}`
+  );
+}
+
+const variations = [
+  {
+    name: "1 · Trace Direct",
+    idea: "Routes BC directly as 45° copper PCB traces with via joints, centering a gold RF emitter pad and twin arcs inside the C.",
+    fn: iconTraceDirect,
+    recommended: true,
+  },
+  {
+    name: "2 · Pixel Die",
+    idea: "Mounts the glowing 5×7 pixel BC on a smoky IC chip with radiating pin traces and nests stepped 8-bit gold waves inside the C.",
+    fn: iconPixelDie,
+  },
+  {
+    name: "3 · Solder Bus",
+    idea: "Wires Concept A's chunky pixel BC into live 45° board traces and tucks the quarter-arc cast beacon snugly inside the C's lower-left pocket.",
+    fn: iconSolderBus,
+  },
+  {
+    name: "4 · Ghost Layers",
+    idea: "Stacks translucent pink rear traces, mint front traces, and silkscreen brackets behind chamfered BC cutouts with a gold-to-coral signal in the C.",
+    fn: iconGhostLayers,
+  },
+  {
+    name: "5 · Via Matrix",
+    idea: "Builds BC from glowing mint SMD solder pads bridged by copper jumpers over a dark perfboard grid, broadcasting gold arcs from a central pad in the C.",
+    fn: iconViaMatrix,
+  },
+  {
+    name: "6 · Edge Connector",
+    idea: "Grounds the smoky board with retro gold PCB edge fingers and differential-pair traces while a flared waveguide C projects layered gold waves.",
+    fn: iconEdgeConnector,
+  },
+];
+
+document.getElementById("grid").innerHTML = variations.map((v, i) => `
+  <article class="card${v.recommended ? " is-recommended" : ""}">
+    <div class="card-head">
+      <h2>${v.name}</h2>
+      ${v.recommended ? `<span class="badge">Recommended</span>` : ""}
+    </div>
+    <p class="idea">${v.idea}</p>
+    <div class="showcase">
+      <div class="primary-wrap">
+        ${v.fn("L" + i, "squircle")}
+        <span class="cap">132px</span>
+      </div>
+      <div class="side-col">
+        <div class="adaptive-row">
+          ${v.fn("C" + i, "circle")}
+          <div class="adaptive-meta">
+            <strong>Circle mask</strong>
+            <span>Adaptive 66% safe</span>
+          </div>
+        </div>
+        <div class="small-row">
+          <div class="size-item">
+            <div style="width:48px;height:48px">${v.fn("M" + i, "squircle")}</div>
+            <span class="cap">48px</span>
+          </div>
+          <div class="size-item">
+            <div style="width:32px;height:32px">${v.fn("S" + i, "squircle")}</div>
+            <span class="cap">32px</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </article>
+`).join("");
+
+document.getElementById("rec").innerHTML = `
+  <div class="rec-mark">${iconTraceDirect("REC", "squircle")}</div>
+  <div class="rec-body">
+    <strong>Recommendation — 1 · Trace Direct:</strong> Building BC itself out of chamfered PCB copper traces with via pads delivers the strongest original logo-and-icon unity, stays crisp down to 32px, and converts cleanly to an Android Vector Drawable.
+  </div>
+`;
+
+const page = document.getElementById("page");
+const toggle = document.getElementById("safeToggle");
+toggle.addEventListener("click", () => {
+  const active = page.classList.toggle("show-safe");
+  toggle.setAttribute("aria-pressed", String(active));
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,89 @@
+name: Device report
+description: Tell us how BitCaster runs on your device, TV or controller, even if everything worked.
+title: "[Device] "
+labels: ["device report"]
+body:
+  - type: markdown
+    attributes:
+      value: Thanks for testing! Fill in what you can.
+  - type: input
+    id: device
+    attributes:
+      label: Phone or tablet
+      placeholder: Make and model
+    validations:
+      required: true
+  - type: input
+    id: android
+    attributes:
+      label: Android version
+      placeholder: "15"
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: BitCaster version
+      placeholder: "0.2.9"
+    validations:
+      required: true
+  - type: input
+    id: tv
+    attributes:
+      label: TV or streaming device
+      placeholder: Make and model
+    validations:
+      required: false
+  - type: input
+    id: controller
+    attributes:
+      label: Controller
+      placeholder: Make and model
+    validations:
+      required: false
+  - type: checkboxes
+    id: works
+    attributes:
+      label: What worked?
+      description: Leave anything you didn't test unticked in both lists.
+      options:
+        - label: Adding games
+        - label: Saving and resuming
+        - label: Portrait layout
+        - label: Landscape layout
+        - label: Casting
+        - label: Controller
+        - label: Tilt
+        - label: Active Play
+        - label: Vibration
+  - type: checkboxes
+    id: problems
+    attributes:
+      label: What had problems?
+      options:
+        - label: Adding games
+        - label: Saving and resuming
+        - label: Portrait layout
+        - label: Landscape layout
+        - label: Casting
+        - label: Controller
+        - label: Tilt
+        - label: Active Play
+        - label: Vibration
+  - type: textarea
+    id: details
+    attributes:
+      label: What went wrong?
+      description: What you did, what you expected and what happened. Screenshots help.
+  - type: textarea
+    id: settings
+    attributes:
+      label: Did any settings help?
+      placeholder: For example, tilt sensitivity 8 with a dead zone of 7
+  - type: checkboxes
+    id: roms
+    attributes:
+      label: Before you send
+      options:
+        - label: I haven't attached ROMs, save files or links to ROM downloads.
+          required: true

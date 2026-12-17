@@ -1,0 +1,61 @@
+plugins {
+    id 'com.android.application'
+    id 'org.jetbrains.kotlin.android'
+}
+
+// Release signing stays out of the repo. Without this file, release builds are unsigned.
+def signing = new Properties()
+def signingFile = rootProject.file('keystore.properties')
+if (signingFile.exists()) signingFile.withInputStream { signing.load(it) }
+
+android {
+    namespace 'dev.projectx.arcade'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'dev.bitcaster.app'
+        minSdk 29
+        targetSdk 36
+        versionCode 12
+        versionName '0.2.9'
+        resourceConfigurations += ['en']
+        manifestPlaceholders = [appLabel: 'BitCaster']
+        // Phones are arm64. -Pemulator adds x86_64 for a laptop Android emulator.
+        ndk { if (providers.gradleProperty('emulator').present) abiFilters 'arm64-v8a', 'x86_64' else abiFilters 'arm64-v8a' }
+    }
+    signingConfigs {
+        if (signingFile.exists()) release {
+            storeFile rootProject.file(signing.getProperty('storeFile'))
+            storePassword signing.getProperty('storePassword')
+            keyAlias signing.getProperty('keyAlias')
+            keyPassword signing.getProperty('keyPassword')
+        }
+    }
+    buildTypes {
+        debug {
+            // Installs beside the released app, so testing never touches its games and saves.
+            applicationIdSuffix '.dev'
+            manifestPlaceholders = [appLabel: 'BitCaster Dev']
+        }
+        release {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            signingConfig signingConfigs.findByName('release')
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    kotlin { jvmToolchain(21) }
+    kotlinOptions { jvmTarget = '17' }
+    packaging { jniLibs { useLegacyPackaging = false } }
+}
+
+dependencies {
+    testImplementation 'junit:junit:4.13.2'
+    // Emulator frontend that powers Lemuroid (GPL-3.0). Runs libretro cores and draws them into a GLSurfaceView.
+    implementation 'com.github.Swordfish90:LibretroDroid:0.14.0'
+    implementation 'androidx.activity:activity-ktx:1.10.1'
+    implementation 'androidx.lifecycle:lifecycle-runtime-ktx:2.9.1'
+}

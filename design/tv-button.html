@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>
+  :root { --mint:#62ffe0; --ink:#0e0e18; --muted:#9a93b5; }
+  body { margin:0; font-family: Roboto, "Helvetica Neue", Arial, sans-serif; }
+  .row { display:flex; gap:10px; justify-content:center; flex-wrap:wrap; }
+  .col { display:flex; flex-direction:column; align-items:center; gap:6px; }
+  .cap { font-size:12px; color:var(--muted-foreground); text-align:center; max-width:214px; }
+  .cap b { color:var(--foreground); }
+  h3 { font-size:14px; margin:18px 0 8px; }
+
+  /* phone */
+  .phone { zoom:.86; width:250px; height:542px; border-radius:30px; overflow:hidden; position:relative; background:#0d0b1c; box-shadow:0 8px 24px rgba(0,0,0,.4); }
+  .before { zoom:.86; width:250px; height:542px; border-radius:30px; object-fit:cover; display:block; box-shadow:0 8px 24px rgba(0,0,0,.4); }
+  .status { height:22px; background:#1a1530; color:#fff; font-size:10px; display:flex; align-items:center; padding:0 14px; justify-content:space-between; }
+  .shell { position:absolute; inset:22px 0 0 0; background:
+      repeating-linear-gradient(90deg, rgba(160,150,220,.07) 0 1px, transparent 1px 9px),
+      radial-gradient(120% 60% at 0% 50%, rgba(150,90,255,.45), transparent 60%),
+      radial-gradient(120% 60% at 100% 60%, rgba(150,90,255,.4), transparent 60%),
+      linear-gradient(#3a2a78, #2a1f5c 50%, #1d1645); }
+  .rim { position:absolute; inset:2px; border:2px solid rgba(223,208,255,.4); border-radius:26px; }
+  .screw { position:absolute; width:12px; height:12px; border-radius:50%; background:radial-gradient(#c9c6d6, #55556a); box-shadow:0 0 0 3px rgba(153,139,225,.35); }
+  .card { position:absolute; left:12px; right:12px; background:linear-gradient(#212234, #0c0d18); border:1px solid #8c80ac; border-radius:14px; }
+  .head { top:28px; height:178px; }
+  .hdr { display:flex; align-items:center; height:30px; padding:0 10px; gap:8px; }
+  .lamp { width:7px; height:7px; border-radius:50%; background:var(--mint); box-shadow:0 0 8px var(--mint); }
+  .p1 { color:var(--mint); font:600 10px monospace; }
+  .mark { margin:0 auto; color:var(--mint); font:800 15px monospace; letter-spacing:-1px; }
+  .mark i { color:#ffd857; font-style:normal; font-size:9px; }
+  .q { color:var(--muted); font-weight:700; font-size:14px; width:16px; text-align:center; }
+  .tvbtn { width:30px; height:22px; border-radius:7px; display:flex; align-items:center; justify-content:center; border:1px solid #5c547a; background:#1b1a2a; }
+  .tvbtn svg { width:17px; height:17px; }
+  .tvbtn.on { border-color:var(--mint); background:#123a37; box-shadow:0 0 10px rgba(98,255,224,.55); }
+  .ring { outline:2px dashed #ff9fc7; outline-offset:3px; border-radius:8px; }
+  .hero { margin:2px 8px; height:96px; border-radius:8px; background:radial-gradient(circle at 45% 55%, #ffe9a8 0 14%, transparent 15%), linear-gradient(#83d65a, #2c5d2c 75%, #0e0e18); display:flex; flex-direction:column; justify-content:flex-end; padding:5px 8px; color:#fff; font-weight:700; font-size:13px; box-sizing:border-box; }
+  .hero small { color:var(--mint); font:600 7px monospace; letter-spacing:.1em; }
+  .cont { margin:6px 8px 0; display:flex; gap:6px; } .cont b { flex:1; height:26px; border-radius:7px; background:linear-gradient(#adfff1, #62ffe0); color:#092735; font-size:11px; display:flex; align-items:center; justify-content:center; } .cont i { width:30px; border-radius:7px; border:1px solid #8d86a9; background:#363348; color:#fff; font-style:normal; display:flex; align-items:center; justify-content:center; }
+  .lib { top:212px; height:62px; padding:6px 8px; box-sizing:border-box; }
+  .lib .t { color:#fff; font-weight:700; font-size:12px; display:flex; justify-content:space-between; align-items:center; }
+  .add { border:1px solid #8d86a9; border-radius:6px; padding:2px 6px; font-size:9px; background:#363348; }
+  .tabs { display:flex; justify-content:space-between; font-size:9px; color:#bbb; margin-top:6px; }
+  .tabs .sel { color:var(--mint); background:#1d3a3c; border-radius:5px; padding:1px 7px; }
+  .carts { position:absolute; left:12px; right:12px; top:282px; display:flex; flex-direction:column; gap:7px; }
+  .cart { height:44px; border-radius:9px; background:#25233a; border:1.5px solid #9a86e8; display:flex; align-items:center; padding:0 6px; gap:6px; box-sizing:border-box; }
+  .lbl { flex:1; height:28px; border-radius:5px; padding:2px 6px; box-sizing:border-box; font-weight:700; font-size:10px; color:#171329; }
+  .lbl small { display:block; font-weight:500; font-size:7px; letter-spacing:.1em; }
+  .dots { color:#fff; font-size:12px; width:8px; }
+  .fade { position:absolute; left:0; right:0; bottom:0; height:46px; background:linear-gradient(transparent, #1d1645); }
+
+  /* game header close-ups */
+  .bez { width:330px; border-radius:16px 16px 6px 6px; background:linear-gradient(#5a5a66, #0e0e18 30%); padding:3px; box-sizing:border-box; }
+  .bez .in { border-radius:13px 13px 4px 4px; background:#0e0e18; }
+  .bez .bar { display:flex; align-items:center; height:24px; padding:0 10px; gap:7px; }
+  .bez .pic { margin:0 5px 6px; height:120px; border-radius:7px; background:linear-gradient(#5c94fc 70%, #c84c0c 70%); }
+  .bez .pic.link { background:repeating-linear-gradient(0deg, rgba(161,238,255,.06) 0 1px, transparent 1px 8px), linear-gradient(#0d1530, #0f0f23); display:flex; flex-direction:column; align-items:center; justify-content:center; color:var(--mint); font:700 10px monospace; gap:6px; }
+  .bez .pic.link b { font-size:26px; }
+  .bez .pic.link span { color:#b5c6dc; font-size:8px; font-weight:400; }
+  .tvchip { display:flex; align-items:center; justify-content:center; height:18px; width:28px; border-radius:5px; border:1px solid #5c547a; color:#cfc8e8; font:600 8px sans-serif; }
+  .tvchip svg { width:15px; height:15px; }
+  .tvchip.on { border-color:var(--mint); color:var(--mint); background:#123a37; box-shadow:0 0 8px rgba(98,255,224,.5); }
+</style></head>
+<body>
+<h3>Home page</h3>
+<div class="row">
+  <div class="col">
+    <div class="before"></div>
+    <div class="cap"><b>Now</b>: the Connect a TV card covers the bottom of the list.</div>
+  </div>
+  <div class="col">
+    <div class="phone" id="home-off"></div>
+    <div class="cap"><b>Proposed, on phone</b>: card gone, a dim cast button in the top bar. About two more cartridges show.</div>
+  </div>
+  <div class="col">
+    <div class="phone" id="home-on"></div>
+    <div class="cap"><b>Proposed, TV connected</b>: the TV button fills in and glows mint. Tap it for the TV name and Stop casting.</div>
+  </div>
+</div>
+
+<h3>In the game (top of the console screen)</h3>
+<div class="row">
+  <div class="col">
+    <div class="bez" id="g-off"></div>
+    <div class="cap"><b>Playing on the phone</b>: the cast button replaces the battery icon. Tap it to send the game to the TV, no pausing needed.</div>
+  </div>
+  <div class="col">
+    <div class="bez" id="g-on"></div>
+    <div class="cap"><b>Playing on the TV</b>: the button lights up and the phone screen shows the TV link panel. Tap it to bring the game back to the phone.</div>
+  </div>
+</div>
+
+<script>
+// Cast icon: a screen outline with signal arcs in its lower-left corner; filled screen when connected.
+const tv = (c, on) => `<svg viewBox="0 0 24 24"><path d="M1 18v3h3c0-1.66-1.34-3-3-3zm0-4v2c2.76 0 5 2.24 5 5h2c0-3.87-3.13-7-7-7zm0-4v2c4.97 0 9 4.03 9 9h2c0-6.08-4.93-11-11-11zm20-7H3c-1.1 0-2 .9-2 2v3h2V5h18v14h-7v2h7c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2z" fill="${c}"/>${on ? `<path d="M5 7v1.63c3.96 1.28 7.09 4.41 8.37 8.37H19V7H5z" fill="${c}"/>` : ''}</svg>`;
+const carts = [["NBA JAM - TOURNAM…","GB","#b699ff"],["2-IN-1 SUPER MARIO…","NES","#b699ff"],["1943","NES","#80dfff"],["EXCITEBIKE","NES","#a5f06f"],["GOLF","NES","#ff9fc7"]];
+function home(on) {
+  const screws = [[8,8],[226,8],[8,500],[226,500]].map(([x,y]) => `<div class="screw" style="left:${x}px;top:${y}px"></div>`).join('');
+  return `<div class="status"><span>12:52</span><span>▾ ▴ 95</span></div><div class="shell"><div class="rim"></div>${screws}
+    <div class="card head"><div class="hdr"><div class="lamp"></div><span class="p1">P1</span><span class="mark">BC<i>◖))</i></span>
+      <div class="tvbtn ${on ? 'on' : ''} ring">${tv(on ? '#62ffe0' : '#9a93b5', on)}</div><span class="q">?</span></div>
+      <div class="hero"><small>● AUTO-SAVED / GB</small>NBA Jam - Tournament Edi…</div><div class="cont"><b>▶ Continue</b><i>⋮</i></div></div>
+    <div class="card lib"><div class="t">Library 5 <span><span style="font-size:13px;margin-right:8px">⌕</span><span class="add">+ Add game</span></span></div>
+      <div class="tabs"><span class="sel">All</span><span>NES</span><span>Game Boy</span><span style="color:#62ffe0">Recent ▾</span></div></div>
+    <div class="carts">${carts.map(([t,s,c]) => `<div class="cart"><span class="dots">≡</span><div class="lbl" style="background:${c}">${t}<small>${s}</small></div><span class="dots">⋮</span></div>`).join('')}
+      ${carts.slice(0,2).map(([t,s,c]) => `<div class="cart"><span class="dots">≡</span><div class="lbl" style="background:${c}">${t}<small>${s}</small></div><span class="dots">⋮</span></div>`).join('')}</div>
+    <div class="fade"></div></div>`;
+}
+function game(on) {
+  return `<div class="in"><div class="bar"><div class="lamp"></div><span class="p1">P1</span><span class="mark">BC<i>◖))</i></span>
+    <div class="tvchip ${on ? 'on' : ''} ring">${tv(on ? '#62ffe0' : '#cfc8e8', on)}</div></div>
+    ${on ? `<div class="pic link">TV LINK<b>P1</b><span>Living Room TV</span></div>` : `<div class="pic"></div>`}</div>`;
+}
+document.getElementById('home-off').innerHTML = home(false);
+document.getElementById('home-on').innerHTML = home(true);
+document.getElementById('g-off').innerHTML = game(false);
+document.getElementById('g-on').innerHTML = game(true);
+</script>
+</body></html>

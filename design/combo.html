@@ -1,0 +1,213 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+:root{--game:#4cdd4c;--p:#5EE6B8}
+.top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 14px;font-size:12px}
+.top .grp{display:flex;gap:4px;align-items:center;padding:4px;border:1px solid var(--border);border-radius:999px}
+.top button{font:inherit;font-size:12px;border:0;border-radius:999px;padding:5px 11px;cursor:pointer;background:transparent;color:var(--foreground)}
+.top button.sel{background:var(--foreground);color:var(--background)}
+.top .boot{background:var(--primary);color:var(--primary-foreground)}
+.lbl{color:var(--muted-foreground);padding:0 4px}
+.stage{display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start}
+.cap{font-size:11.5px;color:var(--muted-foreground);text-align:center;margin-top:6px;letter-spacing:.3px}
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:18px}
+.note{border:1px solid var(--border);border-radius:var(--radius);padding:12px 14px;font-size:12.5px;line-height:1.45}
+.note b{display:block;margin-bottom:3px;font-size:13px}
+.note .src{color:var(--muted-foreground);font-size:11px;margin-top:4px}
+
+/* ---------- the handheld ---------- */
+.dev{position:relative;overflow:hidden;border-radius:26px;border:3px solid #24212d;
+  background:
+    radial-gradient(90% 55% at 50% 8%, #5b3f9a66 0%, transparent 70%),
+    radial-gradient(70% 40% at 50% 100%, #3a2a6a55 0%, transparent 70%),
+    linear-gradient(#211b30,#15121d);
+  box-shadow:inset 0 0 0 1px #ffffff10, inset 0 0 26px 2px color-mix(in srgb,var(--game) 35%,transparent);
+  transition:box-shadow .6s}
+.por{width:200px;height:404px}
+.lan{width:404px;height:192px}
+.pcb{position:absolute;inset:0;opacity:.55;pointer-events:none}
+.pcb path{fill:none;stroke:#8f6bff;stroke-width:1.1;stroke-linecap:round;opacity:.5}
+.pcb circle{fill:#d7b25a;opacity:.6}
+.pcb .lit{stroke:var(--p);opacity:0;transition:opacity .35s}
+.dev.flash .pcb .lit{opacity:.95;transition:none}
+.screw{position:absolute;width:7px;height:7px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#6a6575,#2b2833);box-shadow:inset 0 0 0 1px #0007}
+.screw::after{content:"";position:absolute;left:1px;right:1px;top:3px;height:1px;background:#0009}
+.a{position:absolute}
+
+/* cartridge slot + cartridge */
+.slot{position:absolute;height:20px;border-radius:0 0 6px 6px;background:#0b0a0f;box-shadow:inset 0 -2px 3px #000}
+.cart{position:absolute;height:30px;border-radius:5px 5px 2px 2px;background:linear-gradient(#55505f,#3b3743);box-shadow:0 2px 4px #000a;display:flex;align-items:flex-end;justify-content:center;padding-bottom:3px;box-sizing:border-box}
+.cart i{display:block;width:76%;height:13px;border-radius:2px;background:linear-gradient(90deg,var(--game),#1f7a4d);font:800 8px/13px monospace;color:#04140a;text-align:center;font-style:normal;letter-spacing:1px}
+/* bezel + screen */
+.bez{position:absolute;background:#08080b;border-radius:14px;box-shadow:0 0 0 1px #ffffff14,0 8px 18px #000b}
+.mark{position:absolute;font:800 7px/1 system-ui,sans-serif;letter-spacing:2px;color:#ffffff8c}
+.led{position:absolute;width:6px;height:6px;border-radius:50%;background:var(--p);box-shadow:0 0 8px var(--p)}
+.scr{position:absolute;background:#000;border-radius:3px;overflow:hidden}
+.glare{position:absolute;inset:0;background:linear-gradient(120deg,#ffffff16 0 28%,transparent 28%);pointer-events:none}
+.game{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:monospace}
+.game b{color:var(--game);font-size:26px;letter-spacing:3px;text-shadow:0 3px 0 #1d6b1d}
+.game span{color:#f39a3d;font-size:6.5px;margin-top:6px;letter-spacing:.5px}
+.game em{color:#7aa7ff;font-size:6px;margin-top:5px;font-style:normal}
+/* recessed ••• latch */
+.latch{position:absolute;height:12px;border-radius:7px;background:#050507;box-shadow:inset 0 2px 3px #000,0 1px 0 #ffffff14;display:flex;align-items:center;justify-content:center;gap:3px;cursor:pointer}
+.latch i{width:3px;height:3px;border-radius:50%;background:#9b93ad}
+/* controls */
+.sock{position:absolute;border-radius:50%;background:#0c0b11;box-shadow:inset 0 3px 6px #000,0 0 0 2px color-mix(in srgb,var(--p) 70%,transparent),0 0 12px color-mix(in srgb,var(--p) 35%,transparent)}
+.dp{position:absolute}
+.dp i{position:absolute;background:linear-gradient(#2b2833,#16141c);border-radius:4px;box-shadow:0 3px 3px #000b,inset 0 1px 0 #ffffff14;cursor:pointer;transition:transform .06s}
+.dp .u,.dp .d{left:34%;width:32%;height:36%}
+.dp .l,.dp .r{top:34%;height:32%;width:36%}
+.dp .u{top:0;border-radius:4px 4px 0 0}.dp .d{bottom:0;border-radius:0 0 4px 4px}
+.dp .l{left:0;border-radius:4px 0 0 4px}.dp .r{right:0;border-radius:0 4px 4px 0}
+.dp .c{left:33%;top:33%;width:34%;height:34%;border-radius:0;box-shadow:none;cursor:default}
+.dp i.on{transform:translateY(1.5px);background:linear-gradient(#3a3546,#1d1a25);box-shadow:0 1px 1px #000b,0 0 8px var(--p)}
+.key{position:absolute;border-radius:50%;background:radial-gradient(circle at 35% 30%,#3b3646,#14121a);box-shadow:0 3px 4px #000b,inset 0 1px 0 #ffffff1a,0 0 0 3px #0c0b11;display:flex;align-items:center;justify-content:center;font:800 12px system-ui,sans-serif;cursor:pointer;transition:transform .06s,box-shadow .06s;user-select:none}
+.key.a{color:#ff5c79}.key.b{color:#ffcc4d}
+.key.on{transform:translateY(2px);box-shadow:0 1px 1px #000b,inset 0 1px 0 #ffffff1a,0 0 0 3px #0c0b11,0 0 14px currentColor}
+.pill{position:absolute;width:26px;height:9px;border-radius:5px;background:linear-gradient(#2b2833,#15131b);transform:rotate(-24deg);box-shadow:0 2px 2px #000b;cursor:pointer}
+.pill.on{box-shadow:0 0 8px var(--p)}
+.tag{position:absolute;font:700 5.5px system-ui,sans-serif;letter-spacing:.8px;color:#ffffff55}
+.grill{position:absolute;display:grid;grid-template-columns:repeat(5,4px);gap:3px}
+.grill i{width:4px;height:4px;border-radius:50%;background:#000a;box-shadow:inset 0 1px 1px #000}
+.pbadge{position:absolute;font:800 7px/1 system-ui,sans-serif;padding:3px 5px;border-radius:5px;background:var(--p);color:#0b0b0f}
+
+/* TV link screen */
+.tvl{position:absolute;inset:0;background:radial-gradient(120% 90% at 50% 0%,#101a17,#030405);font-family:monospace;color:#cfe;display:flex;flex-direction:column;padding:7px 8px;box-sizing:border-box}
+.tvl .hd{display:flex;justify-content:space-between;font-size:6.5px;color:#8fb}
+.tvl .rec{display:inline-block;width:5px;height:5px;border-radius:50%;background:#ff4d6a;margin-right:3px;animation:blink 1.4s infinite}
+.tvl .p1{font:800 28px/1 monospace;color:var(--p);text-align:center;margin-top:6px;text-shadow:0 0 12px var(--p)}
+.tvl svg{width:100%;height:28px;margin-top:4px}
+.tvl svg polyline{fill:none;stroke:var(--p);stroke-width:1.4;filter:drop-shadow(0 0 2px var(--p))}
+.tvl .ft{font-size:7px;text-align:center;line-height:1.5;margin-top:2px}
+.tvl .ft b{color:#fff;font-size:8px}
+@keyframes blink{50%{opacity:.25}}
+
+/* boot sequence */
+.boot-layer{position:absolute;inset:0;background:#000;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none}
+.boot-layer .ln{position:absolute;left:50%;top:50%;width:0;height:2px;background:#fff;box-shadow:0 0 10px #fff;transform:translate(-50%,-50%)}
+.boot-layer .lg{font:800 13px system-ui,sans-serif;letter-spacing:4px;color:#fff;opacity:0}
+.booting .cart{animation:drop .55s cubic-bezier(.5,0,.75,0) both}
+.booting{animation:clunk .25s .55s}
+.booting .boot-layer{animation:bl 2.6s .6s both}
+.booting .boot-layer .ln{animation:ln .5s .65s both}
+.booting .boot-layer .lg{animation:lg 1.4s 1.1s both}
+.booting .game{animation:gm .5s 3s both}
+@keyframes drop{from{transform:translateY(-60px)}to{transform:translateY(0)}}
+@keyframes clunk{0%,100%{transform:none}30%{transform:translateY(2px)}60%{transform:translateY(-1px)}}
+@keyframes bl{0%{opacity:1}85%{opacity:1}100%{opacity:0}}
+@keyframes ln{0%{width:0;height:2px}60%{width:100%;height:2px}100%{width:100%;height:100%;opacity:0}}
+@keyframes lg{0%{opacity:0;letter-spacing:10px}40%{opacity:1;letter-spacing:4px}80%{opacity:1}100%{opacity:0}}
+@keyframes gm{from{opacity:0}to{opacity:1}}
+</style></head><body>
+
+<div class="top">
+  <button class="boot" id="boot">⏻ Replay start-up</button>
+  <div class="grp"><span class="lbl">Player</span>
+    <button class="sel" data-p="#5EE6B8">P1</button><button data-p="#ff6b8a">P2</button><button data-p="#ffcc4d">P3</button><button data-p="#9b8cff">P4</button></div>
+  <div class="grp"><span class="lbl">Game colour</span>
+    <button class="sel" data-g="#4cdd4c">Golf</button><button data-g="#ff8a3d">Excitebike</button><button data-g="#59a8ff">Blue game</button></div>
+</div>
+
+<div class="stage">
+<!-- ===== PORTRAIT, ON PHONE ===== -->
+<div><div class="dev por" id="d1">
+  <svg class="pcb" viewBox="0 0 200 404"><path d="M20 190 H60 V215 M140 200 H180 V300 M30 300 H80 L100 320 H170 M50 360 V385 H150 M100 190 V215 M170 250 H186"/><path class="lit" d="M52 290 V320 L80 345 H120 L150 320 V280"/><circle cx="60" cy="215" r="2"/><circle cx="180" cy="300" r="2"/><circle cx="100" cy="215" r="2"/><circle cx="150" cy="385" r="2"/><circle cx="30" cy="300" r="2"/></svg>
+  <div class="screw" style="left:10px;top:12px"></div><div class="screw" style="right:10px;top:12px"></div><div class="screw" style="left:10px;bottom:12px"></div><div class="screw" style="right:10px;bottom:12px"></div>
+  <div class="slot" style="left:60px;width:80px;top:0"></div>
+  <div class="cart" style="left:64px;width:72px;top:-10px"><i>GOLF</i></div>
+  <div class="bez" style="left:14px;right:14px;top:20px;height:162px"></div>
+  <div class="mark" style="left:26px;top:28px">ARCADE</div><div class="led" style="right:26px;top:28px"></div>
+  <div class="scr" style="left:22px;right:22px;top:40px;height:120px">
+    <div class="game"><b>GOLF</b><span>1 PLAYER STROKE PLAY</span><em>TOP +28</em></div><div class="glare"></div>
+    <div class="boot-layer"><div class="ln"></div><div class="lg">ARCADE</div></div>
+  </div>
+  <div class="latch" style="left:84px;top:166px;width:32px"><i></i><i></i><i></i></div>
+  <div class="pbadge" style="left:16px;top:196px">P1</div>
+  <div class="sock" style="left:14px;top:208px;width:80px;height:80px"></div>
+  <div class="dp" style="left:22px;top:216px;width:64px;height:64px"><i class="u"></i><i class="d"></i><i class="l"></i><i class="r"></i><i class="c"></i></div>
+  <div class="key b" style="left:108px;top:246px;width:30px;height:30px">B</div>
+  <div class="key a" style="left:148px;top:220px;width:30px;height:30px">A</div>
+  <div class="pill" style="left:56px;top:322px"></div><div class="tag" style="left:56px;top:336px">SELECT</div>
+  <div class="pill" style="left:104px;top:322px"></div><div class="tag" style="left:108px;top:336px">START</div>
+  <div class="grill" style="left:126px;top:356px"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+</div><div class="cap">UPRIGHT · ON THE PHONE</div></div>
+
+<!-- ===== PORTRAIT, ON TV ===== -->
+<div><div class="dev por" id="d3">
+  <svg class="pcb" viewBox="0 0 200 404"><path d="M20 190 H60 V215 M140 200 H180 V300 M30 300 H80 L100 320 H170 M50 360 V385 H150 M100 190 V215 M170 250 H186"/><path class="lit" d="M52 290 V320 L80 345 H120 L150 320 V280"/><circle cx="60" cy="215" r="2"/><circle cx="180" cy="300" r="2"/><circle cx="100" cy="215" r="2"/><circle cx="150" cy="385" r="2"/></svg>
+  <div class="screw" style="left:10px;top:12px"></div><div class="screw" style="right:10px;top:12px"></div><div class="screw" style="left:10px;bottom:12px"></div><div class="screw" style="right:10px;bottom:12px"></div>
+  <div class="slot" style="left:60px;width:80px;top:0"></div>
+  <div class="cart" style="left:64px;width:72px;top:-10px"><i>GOLF</i></div>
+  <div class="bez" style="left:14px;right:14px;top:20px;height:162px"></div>
+  <div class="mark" style="left:26px;top:28px">ARCADE</div><div class="led" style="right:26px;top:28px"></div>
+  <div class="scr" style="left:22px;right:22px;top:40px;height:120px">
+    <div class="tvl">
+      <div class="hd"><span><span class="rec"></span>TV LINK</span><span>▂▄▆ 60fps</span></div>
+      <div class="p1" id="pl">P1</div>
+      <svg viewBox="0 0 140 28" preserveAspectRatio="none"><polyline id="pulse" points=""/></svg>
+      <div class="ft"><b>GOLF</b><br>TCL Roku TV · <span id="tm">12:04</span></div>
+    </div>
+    <div class="glare"></div>
+  </div>
+  <div class="latch" style="left:84px;top:166px;width:32px"><i></i><i></i><i></i></div>
+  <div class="pbadge" style="left:16px;top:196px">P1</div>
+  <div class="sock" style="left:14px;top:208px;width:80px;height:80px"></div>
+  <div class="dp" style="left:22px;top:216px;width:64px;height:64px"><i class="u"></i><i class="d"></i><i class="l"></i><i class="r"></i><i class="c"></i></div>
+  <div class="key b" style="left:108px;top:246px;width:30px;height:30px">B</div>
+  <div class="key a" style="left:148px;top:220px;width:30px;height:30px">A</div>
+  <div class="pill" style="left:56px;top:322px"></div><div class="tag" style="left:56px;top:336px">SELECT</div>
+  <div class="pill" style="left:104px;top:322px"></div><div class="tag" style="left:108px;top:336px">START</div>
+  <div class="grill" style="left:126px;top:356px"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+</div><div class="cap">UPRIGHT · PLAYING ON THE TV</div></div>
+
+<!-- ===== LANDSCAPE, ON PHONE ===== -->
+<div><div class="dev lan" id="d2">
+  <svg class="pcb" viewBox="0 0 404 192"><path d="M14 40 H50 V20 M14 150 H40 L60 170 M350 20 V45 H390 M340 170 H390 V140 M110 180 H290"/><path class="lit" d="M98 96 H112 M292 96 H306 M60 140 V160 H100"/><circle cx="50" cy="20" r="2"/><circle cx="60" cy="170" r="2"/><circle cx="350" cy="20" r="2"/><circle cx="390" cy="140" r="2"/></svg>
+  <div class="screw" style="left:10px;top:10px"></div><div class="screw" style="right:10px;top:10px"></div><div class="screw" style="left:10px;bottom:10px"></div><div class="screw" style="right:10px;bottom:10px"></div>
+  <div class="slot" style="left:162px;width:80px;top:0"></div>
+  <div class="cart" style="left:166px;width:72px;top:-10px"><i>GOLF</i></div>
+  <div class="bez" style="left:104px;right:104px;top:14px;bottom:8px"></div>
+  <div class="mark" style="left:114px;top:20px">ARCADE</div><div class="led" style="right:114px;top:20px"></div>
+  <div class="scr" style="left:114px;right:114px;top:32px;bottom:16px">
+    <div class="game"><b>GOLF</b><span>1 PLAYER STROKE PLAY</span><em>TOP +28</em></div><div class="glare"></div>
+    <div class="boot-layer"><div class="ln"></div><div class="lg">ARCADE</div></div>
+  </div>
+  <div class="latch" style="left:186px;top:17px;width:32px;height:9px"><i></i><i></i><i></i></div>
+  <div class="pbadge" style="left:16px;top:16px">P1</div>
+  <div class="sock" style="left:16px;top:44px;width:80px;height:80px"></div>
+  <div class="dp" style="left:24px;top:52px;width:64px;height:64px"><i class="u"></i><i class="d"></i><i class="l"></i><i class="r"></i><i class="c"></i></div>
+  <div class="pill" style="left:42px;top:150px"></div><div class="tag" style="left:41px;top:164px">SELECT</div>
+  <div class="key b" style="left:312px;top:82px;width:32px;height:32px">B</div>
+  <div class="key a" style="left:352px;top:54px;width:32px;height:32px">A</div>
+  <div class="pill" style="left:334px;top:150px"></div><div class="tag" style="left:337px;top:164px">START</div>
+</div><div class="cap">SIDEWAYS · ON THE PHONE</div></div>
+</div>
+
+<div class="notes">
+  <div class="note"><b>Shell</b>See-through violet plastic with a circuit board, gold contacts and screws inside. The game's main colour glows around the inside edge, and a trace lights up when you press. <div class="src">Ghost Circuit (Astra) + Phantom PCB (Neon)</div></div>
+  <div class="note"><b>Start-up</b>The game's cartridge drops into the slot with a clunk, a white line opens the screen, ARCADE appears, then the game. About 3 seconds; skippable. <div class="src">Pit Crew (Astra) + Arcade Deck (Neon)</div></div>
+  <div class="note"><b>On the TV</b>The console's screen becomes a TV link monitor: your player number, a pulse that blips with each press, the game, the TV and how long you've played. <div class="src">Ghost Circuit (Astra)</div></div>
+  <div class="note"><b>••• and players</b>The menu is a recessed latch under the screen. The ring around the D-pad, the P badge and the lit traces take the player's colour (P1–P4). <div class="src">Phantom PCB (Neon) + both</div></div>
+</div>
+
+<script>
+const root=document.documentElement;
+document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{root.style.setProperty('--p',b.dataset.p);b.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('sel',x===b));document.getElementById('pl').textContent=b.textContent});
+document.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{root.style.setProperty('--game',b.dataset.g);b.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('sel',x===b))});
+function boot(){['d1','d2'].forEach(id=>{const d=document.getElementById(id);d.classList.remove('booting');void d.offsetWidth;d.classList.add('booting')})}
+document.getElementById('boot').onclick=boot;
+// TV link pulse
+const N=70;let pts=Array(N).fill(14),spike=0;
+function tick(){spike=Math.max(0,spike-1);let y=14+(Math.random()-.5)*2;if(spike>0)y=spike%2?3:25;pts.shift();pts.push(y);
+ document.getElementById('pulse').setAttribute('points',pts.map((v,i)=>(i*140/(N-1)).toFixed(1)+','+v.toFixed(1)).join(' '))}
+setInterval(tick,60);
+let s=12*60+4;setInterval(()=>{s++;document.getElementById('tm').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0')},1000);
+// press feel
+function press(el){const dev=el.closest('.dev');el.classList.add('on');dev.classList.add('flash');if(dev.id==='d3')spike=4;
+ setTimeout(()=>{el.classList.remove('on');dev.classList.remove('flash')},160)}
+document.querySelectorAll('.key,.pill,.dp i:not(.c)').forEach(el=>el.addEventListener('pointerdown',()=>press(el)));
+// gentle demo presses so the page feels alive
+const demo=[...document.querySelectorAll('#d3 .key,#d3 .dp .r')];let k=0;setInterval(()=>press(demo[k++%demo.length]),1700);
+setTimeout(boot,400);
+</script>
+</body></html>

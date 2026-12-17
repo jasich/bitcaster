@@ -1,0 +1,4 @@
+<resources>
+    <string name="library_count">SHELFED · %1$d</string>
+    <string name="search_count">RESULTS · %1$d</string>
+</resources>

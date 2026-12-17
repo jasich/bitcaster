@@ -1,0 +1,15 @@
+pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
+dependencyResolutionManagement {
+    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+    repositories {
+        google()
+        mavenCentral()
+        // JitPack builds any GitHub repo on request. Use it for this one library only.
+        exclusiveContent {
+            forRepository { maven { url 'https://jitpack.io' } }
+            filter { includeModule 'com.github.Swordfish90', 'LibretroDroid' }
+        }
+    }
+}
+rootProject.name = 'BitCaster'
+include ':app'

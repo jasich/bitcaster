@@ -1,0 +1,105 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BitCaster · Multi-console library</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 var(--font-sans,system-ui);color:var(--foreground,inherit);color-scheme:light dark}main{max-width:730px;margin:auto}button,input{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}button:hover{filter:brightness(1.2)}nav,.filters,header,.line,.row,.dock,.pair,.tools{display:flex;align-items:center}nav{gap:5px}nav button{flex:1;font-weight:650;padding:10px 0;border:1px solid var(--border,#8887);border-radius:9px}nav .on{background:#5141ac;color:white;border-color:#8879e9}p{margin:12px 0 16px;min-height:41px}.pair{gap:16px;justify-content:center;align-items:start}
+.phone{width:calc(50% - 9px);max-width:346px;background:radial-gradient(ellipse at 20% 0%,#302450,transparent 52%),#100f1d;color:#faf9ff;padding:16px 13px 12px;border-radius:26px;border:1px solid #58506e;box-shadow:inset 0 0 0 4px #090812;position:relative;overflow:hidden;font:14px Arial,sans-serif;--mint:#62ffe0;--dim:#b9b7cc}
+header,.line{justify-content:space-between}header{margin:3px 5px 16px;font-size:19px;letter-spacing:-.7px}header b,.tools{display:flex;align-items:center;gap:9px}.tools{gap:16px;color:#e2deef}svg{display:block}.dock{position:relative;height:149px;border:1px solid #59546d;border-radius:17px;background:linear-gradient(130deg,#403854,#211e35 65%);box-shadow:inset 0 1px #ffffff20,0 5px 12px #0003;text-align:left;width:100%;gap:10px;padding:10px;overflow:hidden}
+.well{display:grid;place-items:end center;width:45%;height:120px;position:relative;background:radial-gradient(ellipse at bottom,#8973ed50,transparent 70%)}.well:before,.well:after{content:'';position:absolute;bottom:3px;width:100%;height:12px;background:#060510;border-radius:5px;box-shadow:0 1px #9286aa,0 -2px #13101c}.well:after{height:7px;background:linear-gradient(#736985,#373148);border-top:1px solid #b3aacc;box-shadow:0 3px 6px #0009}
+.clip{overflow:hidden;display:flex;justify-content:center;align-items:end;width:100%;height:100%;padding-bottom:7px}.info{flex:1;min-width:0}small,.tag,.line,.cap{font:bold 10px monospace;letter-spacing:1px;text-transform:uppercase;color:var(--dim)}.cap{color:var(--mint)}h2{font-size:20px;letter-spacing:-.55px;margin:6px 0 3px}.go{display:inline-block;margin-top:13px;border-radius:8px;background:linear-gradient(#95ffed,#49d9c5);color:#102934;font-weight:bold;padding:8px 15px;box-shadow:0 3px #146766;font-size:13px}
+.filters{gap:4px;margin:15px 0 10px;overflow:auto}.filters button{font-size:13px;font-weight:bold;padding:9px 10px;color:#c6c1d6;white-space:nowrap;border-radius:9px}.filters .on{background:#194047;color:var(--mint);box-shadow:inset 0 0 0 1px #387078}.line{margin:0 4px 9px;height:19px}.line button{font-size:12px;color:white}
+.shelf{height:306px;overflow:auto;scrollbar-width:none}.row{border-radius:12px;background:linear-gradient(110deg,#282639,#1c1b2d);box-shadow:inset 0 0 0 1px #ffffff10;width:100%;height:70px;margin-bottom:7px;text-align:left;gap:11px;padding:5px 12px}.thumb{width:62px;display:grid;place-items:center}.row b{font-size:15px;display:block;margin-bottom:4px}.tag{color:var(--tone);letter-spacing:.7px}.row i{font:18px monospace;margin-left:auto;color:#aaa5bf}
+.cart{height:var(--size);position:relative;aspect-ratio:.89;background:linear-gradient(115deg,#dcdae2,#928fa3);border-radius:4% 4% 2% 2%;box-shadow:inset 0 1px #fff9,inset 0 -3px #0004,0 3px 5px #0005;display:block;flex:none;container-type:inline-size}
+.cart:before,.cart:after,.art{position:absolute;content:''}.cart:before{background:repeating-linear-gradient(#535160 0 40%,#c7c5cd 40% 60%,#9693a3 60% 100%) 0 0/100% 6cqw;left:9%;top:0;width:16%;height:88%}.cart:after{bottom:5%;left:44%;border-top:6cqw solid #545261;border-inline:6cqw solid transparent}.art{width:59%;left:31%;height:72%;top:0;overflow:hidden;border-radius:0 0 5% 5%;box-shadow:0 0 0 1px #343043;background:#111}.art img,.scene img{width:100%;height:100%;object-fit:cover;image-rendering:pixelated;display:block}.art span{position:absolute;bottom:0;left:0;right:0;background:#111122de;text-align:center;color:white;font:900 italic 8cqw/1.7 Arial;white-space:nowrap}
+.gb,.gbc{height:calc(var(--size)*.79);aspect-ratio:.92;border-radius:6% 6% 12% 6%;background:linear-gradient(135deg,#eeedf1,#abaab9)}.gbc{background:linear-gradient(135deg,#80e9d8,#207282);border-radius:20% 20% 6% 6% / 9% 9% 5% 5%}
+.gb:before,.gbc:before{content:'GAME BOY';font:900 italic 12cqw Arial;color:#32334c99;text-shadow:0 1px #fff5;display:grid;place-items:center;top:6%;left:6%;width:88%;height:19%;background:#24203322;border-radius:20cqw;box-shadow:inset 0 1px 2px #0005,0 1px #fff7}.gb .art,.gbc .art{width:78%;left:11%;top:30%;height:55%;border-radius:6%}.snes{height:calc(var(--size)*.69);aspect-ratio:1.47;border-radius:8% 8% 3% 3%}.snes:before{left:0;width:100%;top:49%;height:39%;background-size:100% 4cqw}.snes .art{width:65%;left:17.5%;height:80%;border:3cqw solid #aaa8b4}.snes:after{display:none}
+.grid{height:320px;display:grid;grid-template-columns:1fr 1fr;gap:8px;align-content:start}.tile{border-radius:12px;background:#252435;border:1px solid #39384c;padding:9px 0}.tile .thumb{width:100%;height:90px;align-items:end;margin-bottom:10px}.tile b,.pick b{display:block;margin-bottom:3px}
+.scene{height:176px;border-radius:14px;overflow:hidden;position:relative;background:black;border:3px solid #48445a}.scene img{object-position:50% 62%}.scene:after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(transparent 0 2px,#0002 2px 3px)}.scene small{position:absolute;top:10px;left:10px;background:#101021cf;padding:5px;border-radius:4px;color:white}.focus .dock{height:119px;margin-top:6px}.focus .well{height:102px}.focus .shelf{display:flex;gap:7px;height:154px}.pick{flex:none;width:116px;border-radius:11px;background:#242236}.pick.selected{box-shadow:inset 0 0 0 1.5px var(--mint)}.pick .thumb{height:96px;width:100%;align-items:end;margin-bottom:9px}.foot{display:flex;justify-content:center;color:var(--mint);font-weight:bold;margin:12px 0 4px}.boot{position:absolute;inset:0;z-index:4;background:#0b0915;display:grid;align-content:center;text-align:center;gap:16px}.boot img{width:100%;image-rendering:pixelated}.boot b{font-size:21px}input{width:55%;border-bottom:1px solid #afaacf;font:16px Arial;cursor:text}aside{font-size:13px;margin:14px 0;opacity:.85}
+@media(max-width:626px){.phone{width:100%}.pair{flex-wrap:wrap}nav button{font-size:12px}.pair .phone+ .phone{display:none}}
+@media(max-width:345px){.filters button{padding:8px}.dock{padding:5px;gap:6px}h2{font-size:17px}.go{padding:7px 11px}}
+nav{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-bottom:16px}nav button{display:grid;justify-items:center;align-items:end;gap:9px;background:#211f30;color:#e4e1f0;font:600 12px Arial;border:1px solid #49465b;padding:10px 0;height:105px;border-radius:13px}nav .on{background:#183839;color:#72ffe1;border-color:#54e0c5}
+.cart{display:block;filter:drop-shadow(0 3px 2px #0004)}.cart .art span{display:none}.cart .art img{object-fit:fill}.cart.gb:before,.cart.gbc:before{content:"BITCASTER";font-size:10cqw;letter-spacing:.4cqw}.cart.gbc{background:linear-gradient(125deg,#ede4ff88,#8d6ec3aa 50%,#6136a5aa),repeating-linear-gradient(90deg,#563f84 0 3%,#372950 3% 7%);border:1px solid #cebaf6}
+.gen{height:calc(var(--size)*.78);aspect-ratio:1.35;border-radius:32% 32% 7% 7% / 15% 15% 6% 6%;background:linear-gradient(95deg,#19191e,#4e4d59 18%,#282732 30% 75%,#45434d 84%,#111118);border:1px solid #696875}.gen:before{left:3%;width:94%;height:68%;top:19%;background:repeating-linear-gradient(#17161e 0 2cqw,#53515f 2cqw 3cqw)}.gen .art{left:14%;width:72%;height:80%;top:3%;border-radius:12% 12% 3% 3%}
+.ps{height:calc(var(--size)*.95);aspect-ratio:1;border-radius:50%;background:repeating-conic-gradient(from 15deg,#bcc7e4,#fdfaff 12%,#b7f6f2 18%,#e2c3ff 22%,#c2d3e8 29%,#f9eaad 38%,#bcc7e4 50%);mask:radial-gradient(transparent 10%,black 11%)}.ps .art{inset:5%;height:90%;width:90%;border-radius:50%;opacity:.9}.ps:before{display:none}.ps:after{inset:36%;background:#b5b7c4;border-radius:50%;border:2cqw solid #ededfe;box-shadow:0 0 0 1px #353044}
+.stack{width:64px;height:58px;position:relative}.stack .cart{position:absolute;bottom:0;left:0;transform:rotate(-13deg)}.stack .cart:last-child{left:20px;transform:rotate(11deg)}
+.phone{height:639px;display:flex;flex-direction:column}.shelf{flex:1;min-height:0}.grid{grid-auto-rows:158px}.tile{display:flex;flex-direction:column;align-items:center;padding:9px 3px;justify-content:start}.tile b{font-size:13px;line-height:15px}.tile .thumb{flex:none;height:86px;margin-bottom:7px}.row b{line-height:18px}.line{height:32px;margin:12px 2px 9px}.line button{padding:7px 9px;background:#302d45;border-radius:7px;display:grid;place-items:center}.line button.active{color:var(--mint);background:#1d4043}.line div{display:flex;gap:4px}.dock{background:radial-gradient(ellipse at 20% 85%,#73699945,transparent 60%),linear-gradient(135deg,#353148,#1d1a2b);flex:none}.dock:before{content:'';position:absolute;inset:0;background:radial-gradient(#ffffff20 .7px,transparent 1px) 0 0/6px 6px;mask:linear-gradient(90deg,black,transparent 55%)}.info{position:relative}h2{font-size:19px;line-height:1.06}.foot{font-size:14px}.go{margin-top:10px}.boot{width:100%;justify-items:center;background:radial-gradient(circle,#34305d,#100e1f 65%)}.boot b{max-width:90%}.boot .cart{animation:appear .4s ease-out}@keyframes appear{from{opacity:0;transform:scale(.85)}}.boot .cart img{width:100%}
+@media(max-width:626px){nav{grid-template-columns:repeat(4,1fr)}nav button{height:87px;gap:6px;padding:6px 0;font-size:11px}.pair .phone{max-width:380px}.stack{transform:scale(.85)}}
+@media(max-width:350px){.info h2{font-size:16px}.tile b{font-size:12px}.tile .tag{letter-spacing:0}.line{letter-spacing:0}.line button{padding:7px}}
+</style>
+<main><nav aria-label="Choose a system"></nav><div class="pair"><section class="phone"></section><section class="phone"></section></div><aside>Pick a system above, then tap a game to try the loading motion. These are original labels for real titles. SNES, Genesis and PlayStation are future concepts. Cast and Add game are display only.</aside></main>
+<script>
+const motion=!matchMedia('(prefers-reduced-motion: reduce)').matches
+const logo='<svg viewBox="18 27 64 46" width="35" height="26" fill="none" stroke="#62ffe0" stroke-width="6" stroke-linejoin="round"><path d="M25 35V65H40L44 61V54L40 50H25H39L43 46V39L39 35H25M75 35H59L55 39V61L59 65H75"/><path stroke="#ffd857" stroke-width="3" d="M63 50h2m3-5q5 5 0 10m5-13q6 8 0 16"/></svg>'
+const systems=['All','NES','Game Boy','GB Color','SNES','Genesis','PlayStation']
+const types=['','nes','gb','gbc','snes','gen','ps']
+const colors=['','#ff9b87','#c4ec82','#caabff','#a8baff','#ff96ae','#79e3fa']
+const library=[
+ ['Super Mario Bros. 3','Tetris','Kirby’s Adventure','Metroid','Mega Man 2','Excitebike'],
+ ['Pokémon Red','Tetris','Kirby’s Dream Land','Super Mario Land','Donkey Kong','Dr. Mario'],
+ ['Pokémon Crystal','Wario Land 3','Shantae','Pokémon Gold','Mario Tennis','Dragon Warrior III'],
+ ['Super Metroid','Super Mario World','F-Zero','Chrono Trigger','EarthBound','Star Fox'],
+ ['Sonic the Hedgehog 2','Streets of Rage 2','Golden Axe','OutRun','Ecco the Dolphin','Altered Beast'],
+ ['Gran Turismo','Final Fantasy VII','Ridge Racer','Tekken 3','Wipeout','Metal Gear Solid']
+]
+const games=library.flatMap((group,k)=>group.map((name,n)=>({name,k:k+1,n})))
+const picks=[0,6,18,12,24,30,7,2,19,13,25,31,20,1,8,14,26,32]
+const palette=[['#ffcd45','#ff5437','#34223c'],['#ff6746','#c92238','#330f38'],['#64f6fd','#8243f5','#29175f'],['#ffab40','#dc266a','#261643'],['#27e5ef','#175afe','#151448'],['#c8f7ff','#405ba2','#101531'],['#deff6f','#59a674','#172d39'],['#ffabd3','#f0559b','#581a64']]
+function poster(i){
+ const {k,n,name}=games[i], [a,b,c]=palette[n?(i+3*n)%8:k-1]
+ const [w,h]=[[0,0],[90,125],[130,100],[130,100],[145,100],[130,100],[120,120]][k]
+ const motifs=[
+ '<path fill="'+c+'" d="M0 100 V78H18V64H36V50H54V36H72V22H100V100Z"/><path fill="'+a+'" d="M0 100V89H32V75H50V61H68V47H86V33H100V100Z"/>',
+ '<circle cx="50" cy="51" r="38" fill="'+a+'"/><path d="M0 81L24 43L45 78L69 30L100 81V100H0Z" fill="'+c+'"/><path fill="'+b+'" d="M52 63L69 30L85 57L71 48L66 55L63 48Z"/>',
+ '<path fill="'+a+'" d="M50 5L83 37L52 96L16 37Z"/><path fill="'+c+'" d="M16 37H83L52 96Z"/><path fill="'+b+'" d="M50 5L64 37L52 96L36 37Z"/>',
+ '<circle cx="50" cy="47" r="37" fill="'+a+'"/><path fill="'+c+'" d="M0 10L25 52L36 29L52 82L75 39L99 59V100H0Z"/><path fill="'+b+'" d="M0 84L31 64L52 93L78 56L100 94V100H0Z"/>',
+ '<path stroke="'+a+'" stroke-width="8" d="M-30 100L47 0M-10 100L67 0M10 100L87 0M30 100L107 0M50 100L127 0"/><circle cx="51" cy="51" r="26" fill="'+c+'"/><circle cx="51" cy="51" r="15" fill="'+b+'"/>',
+ '<path fill="'+c+'" d="M0 0H42L100 100H58Z"/><path fill="'+a+'" d="M44 0H55L113 100H102Z"/><path fill="'+b+'" d="M0 0H11L69 100H58Z"/>',
+ Array.from({length:18},(_,j)=>'<rect x="'+(j%6*16+2)+'" y="'+(80-Math.floor(j/6)*16-(j%3)*9)+'" width="14" height="14" fill="'+[a,b,c][(j+Math.floor(j/6))%3]+'"/>').join('')
+ ]
+ const motif=motifs[name==='Tetris'?6:n?(i+n*2)%6:k-1]
+ const words=name.toUpperCase().split(' '),cut=words.length===1?1:Math.ceil(words.length/2),lines=[words.slice(0,cut).join(' '),words.slice(cut).join(' ')].filter(Boolean)
+ const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${w*3}" height="${h*3}" viewBox="0 0 ${w} ${h}"><defs><linearGradient id="g" x2=".3" y2="1"><stop stop-color="${a}"/><stop offset=".68" stop-color="${b}"/><stop offset="1" stop-color="${c}"/></linearGradient></defs><rect width="100%" height="100%" fill="url(#g)"/><g transform="scale(${w/100} ${h/100})">${motif}</g><rect y="${k===6?11:6}" width="${w}" height="${lines.length*16+7}" fill="${c}" opacity=".92"/>${lines.map((l,j)=>`<text x="${w/2}" y="${(k===6?27:22)+j*16}" font-family="Arial,sans-serif" font-weight="900" font-size="15" fill="white" text-anchor="middle" textLength="${Math.min(w*(k===6?.6:.88),l.length*11)}" lengthAdjust="spacingAndGlyphs">${l}</text>`).join('')}</svg>`
+ return 'data:image/svg+xml,'+encodeURIComponent(svg)
+}
+const art=games.map((_,i)=>poster(i))
+function cart(i,size){return '<span class="cart '+types[games[i].k]+'" style="--size:'+size+'px"><span class="art"><img alt="" src="'+art[i]+'"></span></span>'}
+function tag(i){let k=games[i].k;return '<span class="tag" style="--tone:'+colors[k]+'">'+(k===3?'Game Boy Color':systems[k])+'</span>'}
+const icons=['<path d="M1 3H15M1 8H15M1 13H15"/>','<path d="M2 2H6V6H2ZM10 2H14V6H10ZM2 10H6V14H2ZM10 10H14V14H10Z"/>']
+let filter=0
+const phones=[...document.querySelectorAll('.phone')].map((el,view)=>({el,view,history:[view?6:0,...picks.filter(i=>i!==(view?6:0))],version:0}))
+function draw(s){
+ const {el,view,history}=s
+ let ids=[...new Set([...history,...games.keys()])].filter(i=>!filter||games[i].k===filter)
+ const i=s.pending??ids[0], game=games[i]
+ ids=ids.filter(j=>j!==i&&games[j].name.toLowerCase().includes((s.q||'').toLowerCase()))
+ if(s.az)ids.sort((a,b)=>games[a].name.localeCompare(games[b].name))
+ el.innerHTML=`<header>${s.find?'<input placeholder="Search games" aria-label="Search games">':'<b>'+logo+'BitCaster</b>'}<div class="tools"><button aria-label="Search" data-a="search">${s.find?'Close':'<svg width="20" height="20" stroke="currentColor" stroke-width="2" fill="none"><circle cx="8" cy="8" r="6"/><path d="M13 13l6 6"/></svg>'}</button><svg width="22" height="19" stroke="currentColor" fill="none" stroke-width="1.8"><path d="M1 6V2H21V17H13M1 9Q9 9 9 17M1 13Q5 13 5 17M1 17h2"/></svg></div></header>
+ <button class="dock" data-game="${i}"><span class="well"><span class="clip">${cart(i,108)}</span></span><span class="info"><span class="cap">${s.pending==null?'● Last played':'● Loading'}</span><h2>${game.name}</h2>${tag(i)}<br><span class="go">▶ &nbsp;${s.pending==null?'Continue':'Play'}</span></span></button>
+ <div class="line">${filter?systems[filter]:'All games'} · ${ids.length+1}<div><button data-a="sort">${s.az?'A–Z':'Recent'} ↓</button>${icons.map((icon,v)=>`<button aria-label="${v?'Grid':'List'}" data-view="${v}" class="${v===view?'active':''}"><svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 16 16">${icon}</svg></button>`).join('')}</div></div>
+ <div class="shelf ${view?'grid':''}">${ids.map(j=>`<button data-game="${j}" class="${view?'tile':'row'}"><span class="thumb">${cart(j,view?85:54)}</span><span><b>${games[j].name}</b>${tag(j)}</span>${view?'':'<i>›</i>'}</button>`).join('')||'No matches'}</div><div class="foot">＋ Add game</div>`
+ if(s.find){const input=el.querySelector('input');input.value=s.q||'';input.focus({preventScroll:true});input.oninput=()=>{s.q=input.value;draw(s)}}
+}
+async function launch(s,i){
+ const version=++s.version,disc=games[i].k===6
+ s.pending=i;s.find=false;s.q='';draw(s)
+ const item=s.el.querySelector('.clip .cart')
+ if(motion)await item.animate(disc?[{transform:'rotate(0)'},{transform:'rotate(60deg) translateY(0)',offset:.38},{transform:'translateY(108%) rotate(280deg)'}]:[{transform:'translateY(0)'},{transform:'translateY(-5%)',offset:.48},{transform:'translateY(108%)'}],{duration:740,easing:'ease-in',fill:'forwards'}).finished
+ if(version!==s.version)return
+ s.pending=null;s.history=[i,...s.history.filter(j=>j!==i)]
+ s.el.innerHTML=`<button class="boot" data-a="back"><span class="cap">● Launch preview</span>${cart(i,175)}<b>${games[i].name}</b>${tag(i)}<span class="go">‹ Back to library</span></button>`
+}
+for(const s of phones)s.el.onclick=e=>{
+ const btn=e.target.closest('button');if(!btn||s.pending!=null)return
+ const {a,game,view}=btn.dataset
+ if(game!==undefined)return launch(s,+game)
+ if(a==='search'){s.find=!s.find;s.q=''}
+ if(a==='sort')s.az=!s.az
+ if(view!==undefined)s.view=+view
+ draw(s)
+}
+function select(k){
+ filter=k
+ document.querySelector('nav').innerHTML=systems.map((name,j)=>`<button onclick="select(${j})" class="${k===j?'on':''}">${j?cart((j-1)*6,58):'<span class="stack">'+cart(0,50)+cart(6,52)+'</span>'}${name}</button>`).join('')
+ for(let s of phones){s.version++;s.pending=null;s.q='';s.find=false;draw(s)}
+}
+select(0)
+</script></html>

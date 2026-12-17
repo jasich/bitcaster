@@ -1,0 +1,105 @@
+package dev.projectx.arcade
+
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.LifecycleRegistry
+import com.swordfish.libretrodroid.GLRetroView
+import kotlinx.coroutines.*
+import java.io.File
+import kotlin.coroutines.resume
+
+/** LibretroDroid pauses both the renderer and the native core at ON_PAUSE. Keep that
+ * lifecycle independent from the activity so a menu can stay interactive above a stopped core. */
+internal class Session(val view: GLRetroView, private val files: GameFiles) : LifecycleOwner {
+    override val lifecycle = LifecycleRegistry(this)
+    private data class Snapshot(val state: ByteArray, val ram: ByteArray?)
+    @Volatile private var latest: Snapshot? = null
+    private val gate = CoreGate()
+    var ready = false
+        private set
+
+    init {
+        lifecycle.addObserver(view)
+        lifecycle.currentState = Lifecycle.State.CREATED
+    }
+
+    fun running(play: Boolean) {
+        lifecycle.currentState = if (play) Lifecycle.State.RESUMED else Lifecycle.State.STARTED
+    }
+
+    fun destroy() {
+        // Pausing waits for the GL thread, which may itself be waiting for the gate. Do it before closing.
+        if (lifecycle.currentState == Lifecycle.State.RESUMED) running(false)
+        gate.close(unsaved = { latest?.let(::autosave) }) {
+            lifecycle.currentState = Lifecycle.State.DESTROYED
+        }
+    }
+
+    // The GL queue still accepts events while paused. Never wait on a latch on the UI thread.
+    private suspend fun <T> onCore(block: () -> T): T? = withTimeoutOrNull(500) {
+        suspendCancellableCoroutine { result ->
+            view.queueEvent {
+                // After teardown nothing resumes, and the timeout answers null.
+                if (result.isActive) gate.use { runCatching(block) }?.let { result.resume(it.getOrNull()) }
+            }
+        }
+    }
+
+    private fun capture(): Snapshot? {
+        val state = runCatching { view.serializeState(false) }.getOrNull()?.takeIf { it.isNotEmpty() } ?: return null
+        val ram = runCatching { view.serializeSRAM(false) }.getOrNull()?.takeIf { it.isNotEmpty() }
+        return Snapshot(state, ram).also { latest = it }
+    }
+
+    suspend fun start(continueGame: Boolean): Boolean {
+        val source = when {
+            files.handoff.isFile -> files.handoff
+            continueGame -> files.auto
+            else -> null
+        }
+        val ok = source == null || restore(source)
+        if (ok && source == files.handoff) withContext(Games.io) { files.handoff.delete() }
+        ready = true
+        refresh()
+        return ok
+    }
+
+    suspend fun refresh() {
+        if (ready) onCore { capture() }
+    }
+
+    suspend fun restore(file: File): Boolean {
+        val data = withContext(Games.io) { runCatching { file.readBytes() }.getOrNull() } ?: return false
+        return onCore {
+            view.unserializeState(data, false).also { if (it) capture() }
+        } == true
+    }
+
+    suspend fun reset() = onCore { view.reset(false); capture(); true } == true
+
+    private fun persist(snapshot: Snapshot, slot: File): Boolean = runCatching {
+        slot.replaceBytes(snapshot.state)
+        snapshot.ram?.let { files.sram.replaceBytes(it) }
+    }.isSuccess
+
+    /** If Android tore down the TV surface first, its GL thread can already be gone. */
+    suspend fun save(slot: File, allowFallback: Boolean = false): Boolean {
+        if (!ready) return false
+        val snapshot = onCore { capture() } ?: (if (allowFallback) latest else null) ?: return false
+        return withContext(Games.io) { persist(snapshot, slot) }
+    }
+
+    /** Schedule a background save even if the activity is destroyed before its coroutine could resume. */
+    fun backgroundSave() {
+        if (!ready) return
+        if (view.isAttachedToWindow) {
+            // If the activity goes away before the GL thread gets here, destroy() saves the latest snapshot.
+            gate.requestSave()
+            view.queueEvent { gate.save { (capture() ?: latest)?.let(::autosave) } }
+        } else latest?.let(::autosave)
+    }
+
+    private fun autosave(snapshot: Snapshot) {
+        Games.io.executor.execute { persist(snapshot, files.auto) }
+    }
+}

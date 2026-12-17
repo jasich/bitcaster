@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Idea or question
+    url: https://github.com/lockinflow-sudo/bitcaster/discussions
+    about: Suggest something, ask for help or show your setup.

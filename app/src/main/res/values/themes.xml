@@ -1,0 +1,8 @@
+<resources>
+    <style name="Arcade" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">#151129</item>
+        <item name="android:statusBarColor">#151129</item>
+        <item name="android:navigationBarColor">#151129</item>
+        <item name="android:colorAccent">#62FFE0</item>
+    </style>
+</resources>

@@ -1,0 +1,103 @@
+<img src="design/bitcaster-icon.png" width="96" alt="BitCaster icon">
+
+# BitCaster
+
+**Bring your own ROMs. Play them on your Android device, or cast to a TV and use the device as the controller.**
+
+![A game on a TV, with the phone beside it showing the controller](docs/images/cast-to-tv.png)
+
+BitCaster plays NES, Game Boy and Game Boy Color games. You can use touch, a Bluetooth or USB controller, tilt, or **Active Play**, which turns real jumping and running into button presses.
+
+> BitCaster is an early project. It's made for Android phones and should run on tablets too, but we've only [tested a few devices](#tested-devices). [Tell us how it runs on yours](CONTRIBUTING.md).
+
+<p align="center">
+  <img src="docs/images/library.png" width="24%" alt="The game library, with cartridges on a shelf and a resume slot">
+  <img src="docs/images/game-boy.png" width="24%" alt="A Game Boy Color game above the on-screen controls">
+  <img src="docs/images/landscape.png" width="49%" alt="An NES game in landscape, with controls on both sides">
+</p>
+<p align="center"><sub>Real screens from the app, running small demo games made for these pictures. The TV and phone frames are drawn.</sub></p>
+
+## Install
+
+**The APK is coming soon.** Until then, you can [build it yourself](#build-it-yourself). Once it's out:
+
+1. On your Android device, download the APK from [Releases](https://github.com/lockinflow-sudo/bitcaster/releases).
+2. Open it and allow installs from your browser if Android asks.
+3. Open BitCaster and add a game.
+
+You need Android 10 or newer, a 64-bit ARM processor and a touchscreen. Most Android phones and tablets from recent years qualify.
+
+## Bring your own ROMs
+
+**BitCaster doesn't include games or link to any.** Use games you have the right to play, such as homebrew or your own backups.
+
+Tap **+ Add** and choose a file:
+
+| System | Files |
+| --- | --- |
+| NES | `.nes` |
+| Game Boy | `.gb` |
+| Game Boy Color | `.gbc` |
+| Several games at once | `.zip` |
+
+BitCaster copies each game into its own storage and leaves your original alone. **Uninstalling BitCaster deletes its copies and your saves.**
+
+## Play on a TV
+
+Tap the cast icon and choose your TV. The game moves to the TV and your device becomes the controller.
+
+This uses Android's wireless display feature, called Smart View on Samsung devices and often Miracast elsewhere. Both your device and your TV need to support it, and some Android devices don't.
+
+## Tested devices
+
+| Device | TV | What works |
+| --- | --- | --- |
+| Samsung Galaxy S24 Ultra | Roku TV | Playing and casting |
+
+Tried it on something else? [Send a device report](https://github.com/lockinflow-sudo/bitcaster/issues/new/choose) and we'll add it.
+
+## Make it fit your device
+
+| If this feels wrong | Try this in Settings |
+| --- | --- |
+| Tilt drifts or feels slow | **Set neutral position**, then adjust sensitivity and dead zone |
+| Jumps or steps are missed | Run the **Calibration wizard** in Active Play |
+| Vibration is too weak or strong | Adjust **Rumble** and tap **Test vibration** |
+
+Still not right? [Send a device report](CONTRIBUTING.md#report-how-your-device-works), or change the code and send us the fix.
+
+## Build it yourself
+
+You need JDK 21 and Android SDK 36.
+
+```sh
+scripts/fetch-cores.sh            # downloads and checks the emulator cores
+./gradlew :app:installDebug       # builds and installs on a connected device
+```
+
+Your build installs as **BitCaster Dev**, beside the released app. It keeps its own games and saves. To run it in an emulator on your computer, add `-Pemulator`.
+
+**Using a coding agent?** Point it at this repo. [AGENTS.md](AGENTS.md) tells it how to build, change and test BitCaster. Try: *"Fork BitCaster, get it running on my device and fix the button layout."*
+
+## Help build it
+
+- **Try it on your device** and [send a report](https://github.com/lockinflow-sudo/bitcaster/issues/new/choose).
+- **Share an idea or your setup** in [Discussions](https://github.com/lockinflow-sudo/bitcaster/discussions).
+- **Pick something to work on** from [Issues](https://github.com/lockinflow-sudo/bitcaster/issues).
+
+What we'd like to tackle next:
+
+- Better support for more devices, TVs and controllers
+- [Smartwatches as controllers](docs/smartwatch.md)
+- [More consoles](docs/adding-a-console.md), starting with SNES and PlayStation
+- [An iPhone and iPad version](docs/apple.md)
+
+## More
+
+- [Full guide to controls and settings](docs/playing.md)
+- [Contributing and device support](CONTRIBUTING.md)
+- [Where the emulator cores come from](docs/cores.md)
+
+## License
+
+BitCaster is licensed under [GPL-3.0](LICENSE). It uses [LibretroDroid](https://github.com/Swordfish90/LibretroDroid) and the FCEUmm and Gambatte emulator cores, which have [their own licenses](docs/cores.md). BitCaster isn't affiliated with Nintendo.

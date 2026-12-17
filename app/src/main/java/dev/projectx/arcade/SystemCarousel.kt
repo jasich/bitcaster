@@ -1,0 +1,157 @@
+package dev.projectx.arcade
+
+import android.content.Context
+import android.graphics.Canvas
+import android.view.Gravity
+import android.view.KeyEvent
+import android.view.MotionEvent
+import android.view.ViewConfiguration
+import android.widget.LinearLayout
+import kotlin.math.abs
+
+/** Three accessible targets. Swipes, taps and left/right controller keys use the same ring. */
+internal class SystemCarousel(context: Context, private val select: (Console?) -> Unit) : LinearLayout(context) {
+    private val systems = listOf(null) + Console.entries
+    private var index = 0
+    private val slop = ViewConfiguration.get(context).scaledTouchSlop
+    private var down = 0f
+    private val cards = (-1..1).map { step ->
+        SystemCard(context, step == 0).apply {
+            addView(this, LayoutParams(0, LayoutParams.MATCH_PARENT, if (step == 0) 1.5f else 1f))
+            if (step != 0) tap { shift(step) }
+            else isFocusable = true
+        }
+    }
+
+    init {
+        background = context.round(0xff0c0c1b.toInt(), 12, 0xff49455f.toInt())
+        clipToOutline = true
+        gravity = Gravity.CENTER
+        setPadding(0, 0, 0, context.dp(15))
+        bind(null)
+    }
+
+    fun bind(console: Console?) {
+        index = systems.indexOf(console)
+        cards.forEachIndexed { position, card ->
+            card.system = systems[(index + position - 1 + systems.size) % systems.size]
+            card.contentDescription = card.system?.label ?: "All systems"
+            card.isSelected = position == 1
+            card.invalidate()
+        }
+        invalidate()
+    }
+
+    private fun shift(step: Int) {
+        bind(systems[(index + step + systems.size) % systems.size])
+        cards.forEach {
+            it.translationX = step * width * .22f
+            it.alpha = .45f
+            it.animate().translationX(0f).alpha(1f).setDuration(190).start()
+        }
+        select(systems[index])
+        cards[1].sendAccessibilityEvent(android.view.accessibility.AccessibilityEvent.TYPE_VIEW_SELECTED)
+    }
+
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        val step = when (event.keyCode) {
+            KeyEvent.KEYCODE_DPAD_LEFT -> -1
+            KeyEvent.KEYCODE_DPAD_RIGHT -> 1
+            else -> return super.dispatchKeyEvent(event)
+        }
+        if (event.action == KeyEvent.ACTION_DOWN) shift(step)
+        return true
+    }
+
+    override fun onInterceptTouchEvent(event: MotionEvent): Boolean {
+        if (event.actionMasked == MotionEvent.ACTION_DOWN) down = event.x
+        return event.actionMasked == MotionEvent.ACTION_MOVE && abs(event.x - down) > slop
+    }
+
+    override fun onTouchEvent(event: MotionEvent): Boolean {
+        if (event.actionMasked == MotionEvent.ACTION_UP) {
+            val distance = event.x - down
+            when {
+                abs(distance) > maxOf(slop * 2, width / 12) -> shift(if (distance < 0) 1 else -1)
+                abs(distance) <= slop -> performClick()
+            }
+        }
+        return true
+    }
+
+    override fun performClick(): Boolean = super.performClick()
+
+    private val brush = Circuit()
+    override fun dispatchDraw(canvas: Canvas) {
+        brush.draw(canvas) {
+            at(width / 2f, height / 2f, resources.displayMetrics.density) {
+                glow(0f, 0f, 105f, 0x384c7298)
+                val y = height / resources.displayMetrics.density / 2 - 10f
+                for (i in systems.indices) {
+                    val x = (i - (systems.size - 1) / 2f) * 16
+                    if (index == i) box(x - 6, y - 2, 12f, 4f, 2f, mint.toLong())
+                    else dot(x, y, 2f, 0xff787597)
+                }
+            }
+        }
+        super.dispatchDraw(canvas)
+    }
+}
+
+private class SystemCard(context: Context, val center: Boolean) : Instrument(context) {
+    var system: Console? = null
+
+    override fun Circuit.paint(w: Float, h: Float) {
+        val size = if (center) 19f else 12f
+        val scale = minOf((w - 6) / 120, (h - size - 10) / 80, if (center) 1.2f else .68f)
+        val cy = h / 2 - size * .55f
+        at(w / 2, cy, scale) {
+            when (system) {
+                Console.NES -> nes()
+                Console.GAME_BOY -> handheld()
+                null -> {
+                    at(10f, -7f, .8f) { c.rotate(10f); nes() }
+                    at(-9f, 6f, .75f) { c.rotate(-12f); handheld() }
+                }
+            }
+        }
+        label(system?.label ?: "All systems", w / 2, cy + 40 * scale + size * .55f,
+            size, if (center) 0xffffffff else 0xffc4c1d6, limit = w - 2)
+        if (!center) box(0f, 0f, w, h, 0f, 0x510c0c1b)
+    }
+
+    private fun Circuit.cross(x: Float, y: Float, s: Float) = at(x, y, s) {
+        box(-13f, -4f, 26f, 8f, 1f, 0xff121222)
+        box(-4f, -13f, 8f, 26f, 1f, 0xff121222)
+        dot(0f, 0f, 2.5f, 0xff424050)
+    }
+
+    private fun Circuit.nes() {
+        box(-56f, -24f, 112f, 54f, 5f, 0xff79768b)
+        box(-56f, -27f, 112f, 54f, 5f, 0xffe5e3ec)
+        box(-52f, -18f, 104f, 41f, 2f, 0xff2d293e)
+        cross(-34f, 3f, 1f)
+        repeat(2) {
+            box(-16f, -15f + it * 6, 31f, 4f, 2f, 0xff83808b)
+            box(-16f, 11f + it * 6, 31f, 4f, 2f, 0xff83808b)
+            dot(26f + it * 17, 7f, 7f, 0xffff526b)
+        }
+        box(-16f, -3f, 31f, 11f, 2f, 0xffdad8e3)
+        repeat(2) { box(-11f + it * 13, 1f, 8f, 3f, 1f, 0xff242331) }
+        box(20f, -13f, 28f, 3f, 1f, 0xffff526b)
+    }
+
+    private fun Circuit.handheld() {
+        shell(-21f, -34f, 44f, 74f, 3f, 9f, 0xff858195)
+        shell(-23f, -37f, 44f, 74f, 3f, 9f, 0xffe5e3ec)
+        box(-19f, -31f, 36f, 30f, 4f, 0xff565567)
+        box(-13f, -28f, 24f, 23f, 1f, 0xffa0ad67)
+        box(-11f, -26f, 20f, 19f, 1f, 0xffbfda81)
+        dot(-16f, -19f, 1f, 0xffff6473)
+        cross(-12f, 12f, .56f)
+        repeat(2) {
+            dot(6f + it * 8, 15f - it * 5, 3.5f, 0xffd6356c)
+            box(-8f + it * 9, 25f, 6f, 2f, 1f, 0xff656074)
+        }
+    }
+}

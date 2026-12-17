@@ -1,0 +1,29 @@
+.gradle/
+.kotlin/
+.idea/
+.tmp/
+build/
+local.properties
+*.apk
+*.aab
+
+# Signing keys
+*.jks
+*.keystore
+*.p12
+keystore.properties
+
+# Emulator cores: downloaded by scripts/fetch-cores.sh
+app/src/main/jniLibs/
+
+# Games and saves: never commit or package
+app/src/testRoms/
+*.nes
+*.fds
+*.unf
+*.unif
+*.gb
+*.gbc
+*.dmg
+*.srm
+*.state

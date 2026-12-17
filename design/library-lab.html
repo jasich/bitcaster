@@ -1,0 +1,169 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BitCaster · Library studies</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 var(--font-sans,system-ui);color:var(--foreground,inherit);color-scheme:light dark}main{max-width:730px;margin:auto}button,input{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}button:hover{filter:brightness(1.2)}nav,.filters,header,.line,.row,.dock,.pair,.tools{display:flex;align-items:center}nav{gap:5px}nav button{flex:1;font-weight:650;padding:10px 0;border:1px solid var(--border,#8887);border-radius:9px}nav .on{background:#5141ac;color:white;border-color:#8879e9}p{margin:12px 0 16px;min-height:41px}.pair{gap:16px;justify-content:center;align-items:start}
+.phone{width:calc(50% - 9px);max-width:346px;background:radial-gradient(ellipse at 20% 0%,#302450,transparent 52%),#100f1d;color:#faf9ff;padding:16px 13px 12px;border-radius:26px;border:1px solid #58506e;box-shadow:inset 0 0 0 4px #090812;position:relative;overflow:hidden;font:14px Arial,sans-serif;--mint:#62ffe0;--dim:#b9b7cc}
+header,.line{justify-content:space-between}header{margin:3px 5px 16px;font-size:19px;letter-spacing:-.7px}header b,.tools{display:flex;align-items:center;gap:9px}.tools{gap:16px;color:#e2deef}svg{display:block}.dock{position:relative;height:149px;border:1px solid #59546d;border-radius:17px;background:linear-gradient(130deg,#403854,#211e35 65%);box-shadow:inset 0 1px #ffffff20,0 5px 12px #0003;text-align:left;width:100%;gap:10px;padding:10px;overflow:hidden}
+.well{display:grid;place-items:end center;width:45%;height:120px;position:relative;background:radial-gradient(ellipse at bottom,#8973ed50,transparent 70%)}.well:before,.well:after{content:'';position:absolute;bottom:3px;width:100%;height:12px;background:#060510;border-radius:5px;box-shadow:0 1px #9286aa,0 -2px #13101c}.well:after{height:7px;background:linear-gradient(#736985,#373148);border-top:1px solid #b3aacc;box-shadow:0 3px 6px #0009}
+.clip{overflow:hidden;display:flex;justify-content:center;align-items:end;width:100%;height:100%;padding-bottom:7px}.info{flex:1;min-width:0}small,.tag,.line,.cap{font:bold 10px monospace;letter-spacing:1px;text-transform:uppercase;color:var(--dim)}.cap{color:var(--mint)}h2{font-size:20px;letter-spacing:-.55px;margin:6px 0 3px}.go{display:inline-block;margin-top:13px;border-radius:8px;background:linear-gradient(#95ffed,#49d9c5);color:#102934;font-weight:bold;padding:8px 15px;box-shadow:0 3px #146766;font-size:13px}
+.filters{gap:4px;margin:15px 0 10px;overflow:auto}.filters button{font-size:13px;font-weight:bold;padding:9px 10px;color:#c6c1d6;white-space:nowrap;border-radius:9px}.filters .on{background:#194047;color:var(--mint);box-shadow:inset 0 0 0 1px #387078}.line{margin:0 4px 9px;height:19px}.line button{font-size:12px;color:white}
+.shelf{height:306px;overflow:auto;scrollbar-width:none}.row{border-radius:12px;background:linear-gradient(110deg,#282639,#1c1b2d);box-shadow:inset 0 0 0 1px #ffffff10;width:100%;height:70px;margin-bottom:7px;text-align:left;gap:11px;padding:5px 12px}.thumb{width:62px;display:grid;place-items:center}.row b{font-size:15px;display:block;margin-bottom:4px}.tag{color:var(--tone);letter-spacing:.7px}.row i{font:18px monospace;margin-left:auto;color:#aaa5bf}
+.cart{height:var(--size);position:relative;aspect-ratio:.89;background:linear-gradient(115deg,#dcdae2,#928fa3);border-radius:4% 4% 2% 2%;box-shadow:inset 0 1px #fff9,inset 0 -3px #0004,0 3px 5px #0005;display:block;flex:none;container-type:inline-size}
+.cart:before,.cart:after,.art{position:absolute;content:''}.cart:before{background:repeating-linear-gradient(#535160 0 40%,#c7c5cd 40% 60%,#9693a3 60% 100%) 0 0/100% 6cqw;left:9%;top:0;width:16%;height:88%}.cart:after{bottom:5%;left:44%;border-top:6cqw solid #545261;border-inline:6cqw solid transparent}.art{width:59%;left:31%;height:72%;top:0;overflow:hidden;border-radius:0 0 5% 5%;box-shadow:0 0 0 1px #343043;background:#111}.art img,.scene img{width:100%;height:100%;object-fit:cover;image-rendering:pixelated;display:block}.art span{position:absolute;bottom:0;left:0;right:0;background:#111122de;text-align:center;color:white;font:900 italic 8cqw/1.7 Arial;white-space:nowrap}
+.gb,.gbc{height:calc(var(--size)*.79);aspect-ratio:.92;border-radius:6% 6% 12% 6%;background:linear-gradient(135deg,#eeedf1,#abaab9)}.gbc{background:linear-gradient(135deg,#80e9d8,#207282);border-radius:20% 20% 6% 6% / 9% 9% 5% 5%}
+.gb:before,.gbc:before{content:'GAME BOY';font:900 italic 12cqw Arial;color:#32334c99;text-shadow:0 1px #fff5;display:grid;place-items:center;top:6%;left:6%;width:88%;height:19%;background:#24203322;border-radius:20cqw;box-shadow:inset 0 1px 2px #0005,0 1px #fff7}.gb .art,.gbc .art{width:78%;left:11%;top:30%;height:55%;border-radius:6%}.snes{height:calc(var(--size)*.69);aspect-ratio:1.47;border-radius:8% 8% 3% 3%}.snes:before{left:0;width:100%;top:49%;height:39%;background-size:100% 4cqw}.snes .art{width:65%;left:17.5%;height:80%;border:3cqw solid #aaa8b4}.snes:after{display:none}
+.grid{height:320px;display:grid;grid-template-columns:1fr 1fr;gap:8px;align-content:start}.tile{border-radius:12px;background:#252435;border:1px solid #39384c;padding:9px 0}.tile .thumb{width:100%;height:90px;align-items:end;margin-bottom:10px}.tile b,.pick b{display:block;margin-bottom:3px}
+.scene{height:176px;border-radius:14px;overflow:hidden;position:relative;background:black;border:3px solid #48445a}.scene img{object-position:50% 62%}.scene:after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(transparent 0 2px,#0002 2px 3px)}.scene small{position:absolute;top:10px;left:10px;background:#101021cf;padding:5px;border-radius:4px;color:white}.focus .dock{height:119px;margin-top:6px}.focus .well{height:102px}.focus .shelf{display:flex;gap:7px;height:154px}.pick{flex:none;width:116px;border-radius:11px;background:#242236}.pick.selected{box-shadow:inset 0 0 0 1.5px var(--mint)}.pick .thumb{height:96px;width:100%;align-items:end;margin-bottom:9px}.foot{display:flex;justify-content:center;color:var(--mint);font-weight:bold;margin:12px 0 4px}.boot{position:absolute;inset:0;z-index:4;background:#0b0915;display:grid;align-content:center;text-align:center;gap:16px}.boot img{width:100%;image-rendering:pixelated}.boot b{font-size:21px}input{width:55%;border-bottom:1px solid #afaacf;font:16px Arial;cursor:text}aside{font-size:13px;margin:14px 0;opacity:.85}
+@media(max-width:626px){.phone{width:100%}.pair{flex-wrap:wrap}nav button{font-size:12px}.pair .phone+ .phone{display:none}}
+@media(max-width:345px){.filters button{padding:8px}.dock{padding:5px;gap:6px}h2{font-size:17px}.go{padding:7px 11px}}
+</style>
+<main><nav></nav><p></p><div class="pair"><section class="phone"></section><section class="phone"></section></div><aside></aside></main>
+<script>
+'use strict';
+const mint='#62ffe0',lilac='#c7a2ff',white='#f9f8ff',muted='#bcb9da',dark='#0b0b1b',monoFace="'Liberation Mono',monospace";
+const motion=!matchMedia('(prefers-reduced-motion: reduce)').matches;
+let ctx,seed=1;
+function rnd(){seed=(seed*16807)%2147483647;return seed/2147483647}
+function fill(f){ctx.fillStyle=f;ctx.fill()}
+function line(s,w=.65){ctx.strokeStyle=s;ctx.lineWidth=w;ctx.stroke()}
+function r(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(x,y,w,h)}
+function box(x,y,w,h,rad,c,s,sw){ctx.beginPath();ctx.roundRect(x,y,w,h,rad);if(c)fill(c);if(s)line(s,sw)}
+function dot(x,y,d,c,s,sw){ctx.beginPath();ctx.arc(x,y,d,0,7);if(c)fill(c);if(s)line(s,sw)}
+function path(points,c,s,w){ctx.beginPath();ctx.moveTo(...points[0]);for(let p of points.slice(1))ctx.lineTo(...p);if(c){ctx.closePath();fill(c)}if(s)line(s,w)}
+function stops(g,cols){cols.forEach((c,i)=>g.addColorStop(i/(cols.length-1),c));return g}
+function v(y,h,...cols){return stops(ctx.createLinearGradient(0,y,0,y+h),cols)}
+function h(x,w,...cols){return stops(ctx.createLinearGradient(x,0,x+w,0),cols)}
+function rad(x,y,d,...cols){return stops(ctx.createRadialGradient(x,y,0,x,y,d),cols)}
+function glow(x,y,d,c){dot(x,y,d,rad(x,y,d,c,c.slice(0,7)+'00'))}
+function text(t,x,y,size,c,weight=800,align='center',family='Arial, sans-serif'){
+ ctx.fillStyle=c;ctx.font=weight+' '+size+'px '+family;ctx.textAlign=align;ctx.textBaseline='middle';ctx.fillText(t,x,y)
+}
+function mono(t,x,y,size,c,align='center'){text(t,x,y,size,c,700,align,'monospace')}
+function local(x,y,fn,angle=0,scale=1){ctx.save();ctx.translate(x,y);ctx.rotate(angle);ctx.scale(scale,scale);fn();ctx.restore()}
+function crop(x,y,w,h,rr){box(x,y,w,h,rr);ctx.clip()}
+function layer(w,h,s,fn){let c=document.createElement('canvas');c.width=w*s;c.height=h*s;let save=ctx;ctx=c.getContext('2d');ctx.scale(s,s);ctx.lineJoin='round';fn();ctx=save;return c}
+const glyphs={A:'0e11111f111111',B:'1e11111e11111e',C:'0f10101010100f',D:'1e11111111111e',E:'1f10101e10101f',F:'1f10101e101010',G:'0f10101311110f',H:'1111111f111111',I:'1f04040404041f',J:'0702020212120c',K:'11121418141211',L:'1010101010101f',M:'111b1515111111',N:'11191515131111',O:'0e11111111110e',P:'1e11111e101010',Q:'0e11111115120d',R:'1e11111e141211',S:'0f10100e01011e',T:'1f040404040404',U:'1111111111110e',V:'11111111110a04',W:'11111115151b11',X:'11110a040a1111',Y:'11110a04040404',Z:'1f01020408101f',0:'0e11131519110e',1:'040c040404040e',2:'0e11010204081f',3:'1e01010e01011e',4:'02060a121f0202',5:'1f10101e01011e',6:'0e10101e11110e',7:'1f010204080808',8:'0e11110e11110e',9:'0e11110f01010e',':':'00040000000400','-':'0000001f000000'};
+function px(t,x,y,s,c,italic=0){
+ x=Math.round(x-(t.length*6-1)*s/2);
+ for(let letter of t){
+ let g=glyphs[letter];
+ if(g)for(let j=0;j<7;j++){let bits=parseInt(g.slice(j*2,j*2+2),16);for(let i=0;i<5;i++)if(bits&(16>>i))r(x+i*s+Math.floor((6-j)*italic),y+j*s,s,s,c)}
+ x+=6*s;
+ }
+}
+function sprite(rows,x,y,colors,s=1){
+ rows.forEach((row,j)=>[...row].forEach((n,i)=>{if(colors[n])r(x+i*s,y+j*s,s,s,colors[n])}))
+}
+function shine(x,y,c){r(x-2,y,5,1,c);r(x,y-2,1,5,c)}
+function night(t,key,age){
+ seed=773;r(0,0,128,120,v(0,78,'#0d0f36','#342070','#a636a2','#fd7181'));
+ for(let i=0;i<70;i++)r(~~(rnd()*128),~~(rnd()*54),1,1,'#ede7ffb5');
+ shine(10,9,'#cfefff');shine(114,37,'#64f4ee');
+ for(let y=-22;y<=22;y++){
+ let width=Math.round(Math.sqrt(484-y*y));
+ if(y<0||y%4!==0)r(64-width,y+54,width*2,1,v(31,44,'#fff6a8','#ffab45','#ff4658','#f62e8d'))
+ }
+ for(let a of [-1,1])local(64,0,()=>{
+ ctx.scale(a,1);
+ for(let i=0;i<65;i++){
+ let y=~~(68-i*.3+Math.sin(i*.2)*3+Math.sin(i*.45));
+ r(i,y,1,76-y,'#542380');r(i,y,1,1,'#ea6bd1');
+ }
+ for(let i=10;i<65;){
+ let w=~~(2+rnd()*6),y=~~(72-i*rnd()*.42);
+ r(i,y,w,76-y,'#160f43');r(i,y,w,1,'#322576');
+ for(let j=y+2;j<73;j+=3)r(i+1,j,w-2,1,rnd()>.45?'#fb558c':'#463bce');
+ i+=w;
+ }
+ });
+ r(0,75,128,45,'#281353');
+ for(let i=-7;i<8;i++)path([[64+i*3,75],[64+i*28,120]],null,'#d72b96',.8);
+ for(let i of [76,78,81,86,94,106])r(0,i,128,1,'#e243b1');
+ for(let j=0;j<45;j++){
+ let w=Math.floor(5+j*1.23);
+ r(64-w,j+75,w*2,1,'#100f32');r(64-w,75+j,2,1,'#5af0ff');r(62+w,75+j,2,1,'#5af0ff');
+ if((j+~~(t*12))%15>6){let z=~~(w*.65);r(64-z,j+75,2,1,'#d486ff');r(64+z,j+75,2,1,'#d486ff')}
+ }
+ let lateral=(key==='Left'?-1:key==='Right'?1:0)*Math.round(Math.max(0,1-age*1.4)*18);
+ sprite(['....pppppppp....','...pwwwwwwwwp...','..pbccccccccbp..','.ppbbbbbbbbbbpp.','pwwwwppppppwwwwp','bbbbbbbbbbbbbbbb','brrrbbwwwwbbrrrb','bpppbbbbbbbbpppb','.bb..........bb.'],48+lateral,82,{b:'#080521',p:'#f4388b',c:'#462698',r:'#ff754b',w:'#9fffff'},2);
+}
+const systems=['All','NES','Game Boy','SNES'],names=['Night Run','Moon Gate','Sky Harbor','Pine Ridge','Star Pilot','High Tide','Sun Circuit','Dust Valley','Ice Peak','Red Moon','Gold Rush','Blue Shift','Wild River','Drift City','Orbit Dash'],types=['nes','gb','snes','gbc','nes','snes','gb','nes','snes','gbc','nes','snes','gb','nes','snes']
+const platform=i=>types[i].startsWith('gb')?2:types[i]=='nes'?1:3, label=i=>types[i]=='gbc'?'Game Boy Color':systems[platform(i)]
+const images=names.map((name,i)=>{
+ let c=document.createElement('canvas');c.width=128;c.height=120;ctx=c.getContext('2d')
+ if(!i)night(0,'',0)
+ else{
+ seed=300+i*127
+ let hue=[0,82,213,154,265,188,30,8,221,334,45,235,115,314,278][i]
+ let col=(l,offset=0)=>'hsl('+ (hue+offset)+' 62% '+l+'%)'
+ r(0,0,128,120,v(0,84,col(15,20),col(60),col(83,-30)))
+ for(let j=0;j<55;j++)r(~~(rnd()*128),~~(rnd()*55),1,1,'#fff9')
+ let x=40+~~(rnd()*44)
+ for(let y=-16;y<=16;y++){let w=~~Math.sqrt(256-y*y);r(x-w,43+y,w*2,1,'#fff4b3')}
+ for(let k=0;k<3;k++){
+ let y=55+k*12
+ for(let j=0;j<128;j+=2){y=Math.max(43+k*13,Math.min(71+k*11,y+~~(rnd()*7)-3));r(j,y,2,120-y,col(42-k*14,12));r(j,y,2,2,col(58-k*17))}
+ }
+ for(let j=0;j<18;j++){let a=~~(rnd()*128),b=~~(rnd()*29)+6
+ if(i%3===2){r(a,94-b,8,b,col(13));for(let k=0;k<b-3;k+=4)r(a+1,96-b+k,4,1,col(74,-35))}
+ else for(let k=0;k<b;k+=2){let w=~~(k*.24);r(a-w,94-b+k,2*w,2,col(10))}}
+ r(0,94,128,26,col(25));for(let j=0;j<90;j++)r(~~(rnd()*128),94+~~(rnd()*26),~~(rnd()*13),1,col(32+~~(rnd()*30)))
+ if(i===1){r(49,53,30,42,col(10));r(45,48,38,6,col(10));r(41,45,46,3,col(10));r(56,64,16,31,col(80));dot(64,65,8,col(80));r(61,81,6,13,col(8));dot(64,79,4,col(8))}
+ }
+ return c.toDataURL()
+})
+const titles=['Dock + list','Display grid','Preview deck'],copy=[
+'One slot stays put. Small cartridges share a fixed column, so every title lines up even when consoles are mixed.',
+'Each cartridge sits on the same baseline in an equal-size cell. The shells are easier to recognize, with room for fewer titles.',
+'Browse sideways, then press Play. A large save preview helps you remember where you left off, at the cost of an extra tap.']
+let mode=0
+const states=[...document.querySelectorAll('.phone')].map((el,n)=>({el,filter:n?2:0,last:n,recent:[n],selected:n,search:'',az:true}))
+function cart(i,size){return '<span class="cart '+types[i]+'" style="--size:'+size+'px"><span class="art"><img alt="" src="'+images[i]+'"><span>'+names[i].toUpperCase()+'</span></span></span>'}
+function tag(i){return '<span class="tag" style="--tone:'+['','#ffaaa1','#8ce4bb','#c0adff'][platform(i)]+'">'+label(i)+'</span>'}
+const logo='<svg viewBox="18 27 64 46" width="35" height="26" fill="none" stroke="#62ffe0" stroke-width="6" stroke-linejoin="round"><path d="M25 35V65H40L44 61V54L40 50H25H39L43 46V39L39 35H25M75 35H59L55 39V61L59 65H75"/><path stroke="#ffd857" stroke-width="3" d="M63 50h2m3-5q5 5 0 10m5-13q6 8 0 16"/></svg>'
+function draw(s,keep=false){
+ const {el,filter,last,selected}=s,deck=mode===2,i=selected
+ const before=el.querySelector('.shelf'),left=keep?before?.scrollLeft:0,top=keep?before?.scrollTop:0
+ let ids=names.map((_,j)=>j).filter(j=>(deck||j!==last||s.search)&&(!filter||platform(j)===filter)&&names[j].toLowerCase().includes(s.search.toLowerCase()))
+ if(!s.az)ids.sort((a,b)=>(s.recent.indexOf(a)>>>0)-(s.recent.indexOf(b)>>>0));else ids.sort((a,b)=>names[a].localeCompare(names[b]))
+ el.className='phone '+(deck?'focus':'')
+ el.innerHTML=`<header>${s.find?'<input placeholder="Search games" aria-label="Search games">':'<b>'+logo+'BitCaster</b>'}<div class="tools"><button aria-label="Toggle search" data-a="find">${s.find?'Close':'<svg width="20" height="20" stroke="currentColor" stroke-width="2" fill="none"><circle cx="8" cy="8" r="6"/><path d="M13 13l6 6"/></svg>'}</button><svg width="22" height="19" stroke="currentColor" fill="none" stroke-width="1.8"><path d="M1 6V2H21V17H13M1 9Q9 9 9 17M1 13Q5 13 5 17M1 17h2"/></svg></div></header>
+ ${deck?'<div class="scene"><img alt="" src="'+images[i]+'"><small>'+(last===i?'Autosave':'Preview')+'</small></div>':''}
+ <button class="dock" data-a="play"><span class="well"><span class="clip">${cart(i,deck?91:108)}</span></span><span class="info"><span class="cap">${last===i?'●  Last played':'●  Ready'}</span><h2>${names[i]}</h2>${tag(i)}<br><span class="go">▶ &nbsp;${last===i?'Continue':'Play'}</span></span></button>
+ <div class="filters">${systems.map((f,j)=>'<button data-f="'+j+'" class="'+(filter===j?'on':'')+'">'+f+'</button>').join('')}</div>
+ <div class="line">${ids.length} ${deck?'games':'on shelf'} <button data-a="sort">${s.az?'A–Z':'Recent'} ↓</button></div>
+ <div class="shelf ${mode===1?'grid':''}">${ids.map(j=>`<button data-game="${j}" class="${['row','tile','pick'][mode]} ${i===j?'selected':''}"><span class="thumb">${cart(j,[53,88,90][mode])}</span><span><b>${names[j]}</b>${tag(j)}</span>${!mode?'<i>›</i>':''}</button>`).join('')||'No matching games'}</div><div class="foot">＋ Add game</div>`
+ let shelf=el.querySelector('.shelf');shelf.scrollLeft=left||0;shelf.scrollTop=top||0; if(deck&&!keep&&shelf.querySelector(".selected"))shelf.scrollLeft=Math.max(0,shelf.querySelector(".selected").offsetLeft-shelf.offsetLeft-60)
+ if(s.find){let input=el.querySelector('input');input.value=s.search;input.focus({preventScroll:true});input.oninput=()=>{s.search=input.value;draw(s)}}
+}
+async function launch(s){
+ const el=s.el,i=s.selected,clip=el.querySelector('.clip'),token=++s.token
+ s.busy=true
+ if(motion){await clip.firstChild.animate([{transform:'translateY(0)'},{transform:'translateY(-4%)' ,offset:.4},{transform:'translateY(108%)'}],{duration:490,easing:'ease-in',fill:'forwards'}).finished}
+ if(token!==s.token)return
+ s.recent=[i,...s.recent.filter(j=>j!==i)];s.last=i;s.busy=false
+ el.innerHTML='<button class="boot" data-a="back"><span class="cap">● '+label(i)+'</span><img alt="" src="'+images[i]+'"><b>'+names[i]+'</b><span>‹ &nbsp; Back to library</span></button>'
+}
+for(let s of states){
+ s.token=0
+ s.el.onclick=e=>{
+ let b=e.target.closest('button');if(!b||s.busy)return
+ let {a,f,game}=b.dataset
+ if(a==='back'){draw(s);return}
+ if(a==='find'){s.find=!s.find;s.search=''}
+ if(a==='sort')s.az=!s.az
+ if(f!==undefined){s.filter=+f;s.selected=mode===2&&+f&&platform(s.last)!==+f?types.findIndex((_,j)=>platform(j)===+f):s.last}
+ if(game!==undefined)s.selected=+game
+ if(a==='play'||(game!==undefined&&mode!==2)){draw(s,true);launch(s);return}
+ draw(s,game!==undefined)
+ }
+}
+function change(m){
+ mode=m
+ document.querySelector('nav').innerHTML=titles.map((t,i)=>'<button class="'+(i===m?'on':'')+'" onclick="change('+i+')">'+t+'</button>').join('')
+ document.querySelector('p').textContent=copy[m]
+ document.querySelector('aside').textContent=(m===2?'Select a cartridge, then tap Play or Continue. ':'Tap any cartridge to try the launch. ')+'Switch console filters to compare shapes. SNES is illustrative. Cast and Add game are visual placeholders.'
+ for(let s of states){s.token++;s.busy=false;s.selected=m===2&&s.filter&&platform(s.last)!==s.filter?types.findIndex((_,j)=>platform(j)===s.filter):s.last;draw(s)}
+}
+change(0)
+</script></html>

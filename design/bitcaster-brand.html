@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>
+  :root { --ink:#0e0e18; --shell:#17161f; --mint:#62ffe0; --coral:#ff8566; --gold:#ffd857; --pink:#ff9fc7; --paper:#eceafb; }
+  body { margin:0; }
+  h2 { font-size:15px; margin:4px 0 10px; }
+  .grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .card { background:var(--card); border:1px solid var(--border); border-radius:var(--radius); padding:16px; }
+  .card h3 { margin:0 0 2px; font-size:14px; }
+  .card p { margin:0 0 12px; font-size:12px; color:var(--muted-foreground); }
+  .row { display:flex; align-items:flex-end; gap:14px; }
+  .big svg { width:132px; height:132px; display:block; filter:drop-shadow(0 6px 14px rgba(0,0,0,.35)); }
+  .small { display:flex; align-items:flex-end; gap:10px; }
+  .small svg { display:block; }
+  .lock { margin-top:14px; background:var(--ink); border-radius:12px; padding:12px 14px; display:flex; align-items:center; gap:10px; }
+  .lock svg.mark { width:34px; height:34px; flex:none; }
+  .lock .wm { height:26px; }
+  .words { display:grid; gap:12px; margin-top:16px; }
+  .wordrow { border-radius:var(--radius); padding:18px 16px; display:flex; align-items:center; gap:16px; flex-wrap:wrap; }
+  .dark { background:var(--ink); }
+  .light { background:var(--paper); }
+  .tag { font:600 11px/1.2 ui-monospace,monospace; letter-spacing:.12em; text-transform:uppercase; }
+  .label { font-size:12px; color:var(--muted-foreground); margin:14px 0 6px; }
+</style></head>
+<body>
+<h2>BitCaster: app icons</h2>
+<div class="grid" id="icons"></div>
+
+<div class="label">Wordmarks</div>
+<div class="words" id="words"></div>
+
+<script>
+const G = {
+  B:["11110","10001","10001","11110","10001","10001","11110"],
+  C:["01111","10000","10000","10000","10000","10000","01111"],
+  I:["11111","00100","00100","00100","00100","00100","11111"],
+  T:["11111","00100","00100","00100","00100","00100","00100"],
+  A:["01110","10001","10001","11111","10001","10001","10001"],
+  S:["01111","10000","10000","01110","00001","00001","11110"],
+  E:["11111","10000","10000","11110","10000","10000","11111"],
+  R:["11110","10001","10001","11110","10100","10010","10001"],
+};
+function pix(word, x, y, s, fill, gap=1, extra="") {
+  let out = "", cx = x;
+  for (const ch of word) {
+    G[ch].forEach((row, r) => [...row].forEach((v, c) => {
+      if (v === "1") out += `<rect x="${(cx + c*s).toFixed(2)}" y="${(y + r*s).toFixed(2)}" width="${(s*0.92).toFixed(2)}" height="${(s*0.92).toFixed(2)}" fill="${fill}" ${extra}/>`;
+    }));
+    cx += (5 + gap) * s;
+  }
+  return out;
+}
+const pixW = (word, s, gap=1) => (word.length*(5+gap) - gap) * s;
+function arc(cx, cy, r, a0, a1) {
+  const p = a => [cx + r*Math.cos(a*Math.PI/180), cy + r*Math.sin(a*Math.PI/180)];
+  const [x0,y0] = p(a0), [x1,y1] = p(a1);
+  const large = ((a1 - a0 + 360) % 360) > 180 ? 1 : 0;
+  return `M${x0.toFixed(2)} ${y0.toFixed(2)} A${r} ${r} 0 ${large} 1 ${x1.toFixed(2)} ${y1.toFixed(2)}`;
+}
+const tile = (id, bg, body) => `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+  <defs>${bg}<clipPath id="clip${id}"><rect width="100" height="100" rx="22"/></clipPath></defs>
+  <g clip-path="url(#clip${id})">${body}</g></svg>`;
+
+// ---------- Icon A: Pixel BC with cast waves ----------
+function iconA(id){
+  const s = 5.2, w = pixW("BC", s), x = (100 - w)/2 - 6, y = 27;
+  const traces = `<g stroke="#62ffe0" stroke-opacity=".13" stroke-width="1.2" fill="none">
+     <path d="M0 18 H20 L28 10 H60"/><path d="M100 84 H74 L66 92 H30"/><path d="M8 100 V74 L14 68"/>
+     <circle cx="60" cy="10" r="2"/><circle cx="30" cy="92" r="2"/><circle cx="14" cy="68" r="2"/></g>`;
+  const scan = [...Array(25)].map((_,i)=>`<rect y="${i*4}" width="100" height="1.4" fill="#000" opacity=".18"/>`).join("");
+  const waves = `<g stroke="#ffd857" stroke-width="4.2" stroke-linecap="round" fill="none">
+     <path d="${arc(73,81,7,-90,0)}"/><path d="${arc(73,81,13.5,-90,0)}"/></g><rect x="71" y="79" width="4.4" height="4.4" fill="#ffd857"/>`;
+  return tile(id, `<radialGradient id="gA${id}" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#2a2540"/><stop offset="1" stop-color="#0e0e18"/></radialGradient>`,
+    `<rect width="100" height="100" fill="url(#gA${id})"/>${traces}
+     <g filter="url(#glow)">${pix("BC", x, y, s, "#62ffe0")}</g>${scan}${waves}`);
+}
+
+// ---------- Icon B: Cartridge ----------
+function iconB(id){
+  const s = 3.1, w = pixW("BC", s);
+  const ridges = [0,1,2,3].map(i=>`<rect x="36" y="${70+i*4.2}" width="28" height="2" rx="1" fill="#2d2a3b"/>`).join("");
+  return tile(id, `<linearGradient id="gB${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff9a6e"/><stop offset="1" stop-color="#ff6f8f"/></linearGradient>`,
+    `<rect width="100" height="100" fill="url(#gB${id})"/>
+     <path d="M24 12 H68 L78 22 V86 a4 4 0 0 1 -4 4 H28 a4 4 0 0 1 -4 -4 Z" fill="#17161f"/>
+     <path d="M24 12 H68 L78 22 V86 a4 4 0 0 1 -4 4 H28 a4 4 0 0 1 -4 -4 Z" fill="none" stroke="#fff" stroke-opacity=".08" stroke-width="1.5"/>
+     <rect x="30" y="22" width="42" height="40" rx="3" fill="#62ffe0"/>
+     <rect x="30" y="22" width="42" height="7" rx="3" fill="#0e0e18" opacity=".18"/>
+     ${pix("BC", 51 - w/2, 33, s, "#0e0e18")}
+     <g stroke="#0e0e18" stroke-width="2" stroke-linecap="round" fill="none"><path d="${arc(64,57,3.5,-90,0)}"/><path d="${arc(64,57,7,-90,0)}"/></g>
+     ${ridges}`);
+}
+
+// ---------- Icon C: Pixel TV ----------
+function iconC(id){
+  const s = 3.6, w = pixW("BC", s);
+  return tile(id, `<linearGradient id="gC${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b2050"/><stop offset="1" stop-color="#120f22"/></linearGradient>`,
+    `<rect width="100" height="100" fill="url(#gC${id})"/>
+     <g stroke="#ffd857" stroke-width="3.4" stroke-linecap="round"><path d="M42 26 L32 12"/><path d="M58 26 L68 12"/></g>
+     <circle cx="32" cy="12" r="3" fill="#ffd857"/><circle cx="68" cy="12" r="3" fill="#ffd857"/>
+     <rect x="14" y="26" width="72" height="54" rx="10" fill="#ffd857"/>
+     <rect x="20" y="32" width="60" height="42" rx="7" fill="#0e0e18"/>
+     <rect x="20" y="32" width="60" height="42" rx="7" fill="#62ffe0" opacity=".08"/>
+     ${pix("BC", 50 - w/2, 40.5, s, "#62ffe0")}
+     <rect x="28" y="80" width="10" height="6" rx="2" fill="#ffd857"/><rect x="62" y="80" width="10" height="6" rx="2" fill="#ffd857"/>`);
+}
+
+// ---------- Icon D: Monogram, the C casts a bit ----------
+function monogram(stroke1, stroke2, dot){
+  return `<g fill="none" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">
+     <path stroke="${stroke1}" d="M18 27 V73 M18 27 H32 a11 11 0 0 1 0 22 H18 M18 49 H34 a12 12 0 0 1 0 24 H18"/>
+     <path stroke="${stroke2}" d="${arc(64,50,18,40,320)}"/></g>
+     <rect x="61" y="46.5" width="7" height="7" fill="${dot}"/>
+     <g fill="none" stroke="${dot}" stroke-width="4" stroke-linecap="round"><path d="${arc(64,50,11,-35,35)}"/><path d="${arc(64,50,24,-28,28)}"/></g>`;
+}
+function iconD(id){
+  return tile(id, `<linearGradient id="gD${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#62ffe0"/><stop offset="1" stop-color="#7d8bff"/></linearGradient>`,
+    `<rect width="100" height="100" fill="url(#gD${id})"/>
+     <g transform="translate(-1 0)">${monogram("#0e0e18", "#0e0e18", "#ffffff")}</g>`);
+}
+
+const glowDefs = `<svg width="0" height="0" style="position:absolute"><defs><filter id="glow" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="1.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs></svg>`;
+document.body.insertAdjacentHTML("afterbegin", glowDefs);
+
+// small wordmark used in each card's lockup
+function wordmark(fill, accent, h=26){
+  const s = 3, bw = pixW("BIT", s);
+  return `<svg class="wm" viewBox="0 0 ${bw + 112} 22" style="height:${h}px">
+     ${pix("BIT", 0, 0.5, s, accent)}
+     <text x="${bw + 5}" y="20" font-family="'Arial Black','Helvetica Neue',sans-serif" font-weight="900" font-style="italic" font-size="22" fill="${fill}" letter-spacing="-0.5">Caster</text></svg>`;
+}
+
+const concepts = [
+  ["A · Signal", "Glowing pixel BC on the Ghost Circuit smoke, with a gold cast signal. Closest to the current app look.", iconA],
+  ["B · Cartridge", "A cartridge with a BC label. Says retro games instantly; coral stands out on a home screen.", iconB],
+  ["C · Pixel TV", "BC on a little TV with antennas: games go to the TV. Friendly, a bit more playful.", iconC],
+  ["D · Monogram", "A bold B, and a C that casts a single bit outward. Cleanest at tiny sizes, most brand-like.", iconD],
+];
+document.getElementById("icons").innerHTML = concepts.map(([t, d, fn], i) => `
+  <div class="card"><h3>${t}</h3><p>${d}</p>
+    <div class="row"><div class="big">${fn("L"+i)}</div>
+      <div class="small"><div style="width:48px;height:48px">${fn("M"+i)}</div><div style="width:32px;height:32px">${fn("S"+i)}</div></div></div>
+    <div class="lock"><svg class="mark" viewBox="0 0 100 100">${fn("K"+i).replace(/^<svg[^>]*>/,"").replace(/<\/svg>$/,"")}</svg>${wordmark("#eceafb", "#62ffe0")}</div>
+  </div>`).join("");
+
+// ---------- Wordmark rows ----------
+const s2 = 3.2, full = pixW("BITCASTER", s2);
+document.getElementById("words").innerHTML = `
+  <div class="wordrow dark">${wordmark("#eceafb", "#62ffe0", 40)}<span class="tag" style="color:#b6acbb">1 · Pixel Bit + italic Caster</span></div>
+  <div class="wordrow dark"><svg viewBox="0 0 ${full + 44} 24" style="height:32px">${pix("BIT", 0, 0, s2, "#62ffe0")}${pix("CASTER", pixW("BIT", s2) + 2*s2, 0, s2, "#eceafb")}
+      <g stroke="#ffd857" stroke-width="3" stroke-linecap="round" fill="none"><path d="${arc(full+s2+10,22,8,-90,0)}"/><path d="${arc(full+s2+10,22,16,-90,0)}"/></g></svg>
+      <span class="tag" style="color:#b6acbb">2 · All pixel, cast signal</span></div>
+  <div class="wordrow light"><svg viewBox="0 0 100 100" style="width:46px;height:46px">${monogram("#0e0e18","#0e0e18","#ff8566")}</svg>
+      <div><div style="font:900 30px/1 'Helvetica Neue',Arial,sans-serif;letter-spacing:-1px;color:#0e0e18">Bit<span style="color:#ff6f6f">Caster</span></div>
+      <div class="tag" style="color:#5a5468;margin-top:5px">Retro games on your TV</div></div>
+      <span class="tag" style="color:#5a5468;margin-left:auto">3 · Monogram + tagline</span></div>`;
+</script>
+</body></html>
