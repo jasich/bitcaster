@@ -21,9 +21,14 @@ public struct GameLaunchRequest: Identifiable, Hashable {
 
 public enum BitCasterUTTypes {
     public static var importableTypes: [UTType] {
-        var types: [UTType] = [.zip, .data]
+        var types: [UTType] = [.zip]
+        for id in ["dev.projectx.arcade.nes", "dev.projectx.arcade.gb", "dev.projectx.arcade.gbc"] {
+            if let t = UTType(id), !types.contains(t) {
+                types.append(t)
+            }
+        }
         for ext in ["nes", "fds", "unf", "unif", "gb", "gbc", "dmg"] {
-            if let t = UTType(filenameExtension: ext) {
+            if let t = UTType(filenameExtension: ext), !types.contains(t) {
                 types.append(t)
             }
         }
@@ -439,7 +444,7 @@ public struct LibraryView: View {
                         .font(AstraTheme.hardwareLabel(22, weight: .bold))
                         .foregroundColor(.white)
 
-                    Text("Bring your own backups or homebrew ROMs from your device — try the bundled Robot Hop demo ROMs to test right away.")
+                    Text("Bring your own backups or homebrew ROMs from your device — try Robot Hop, the free test game from the BitCaster repo.")
                         .font(.system(size: 14.5))
                         .foregroundColor(AstraTheme.muted)
                         .multilineTextAlignment(.center)
