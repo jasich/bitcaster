@@ -109,24 +109,19 @@ public final class AirPlayManager: ObservableObject {
             .compactMap { $0 as? UIWindowScene }
             .first { scene in
                 scene.session.role == .windowExternalDisplayNonInteractive
+                    && scene.activationState != .unattached
             }
     }
 
     private func refreshExternalScreens() {
+        // Rely strictly on UIWindowScene's `.windowExternalDisplayNonInteractive` role.
+        // Checking `UIScreen.screens.count > 1` falsely triggers on dual-screen/foldable
+        // iPhones and screen-mirroring sessions that are not external TV displays.
         if let scene = externalWindowScene() {
             isExternalDisplayConnected = true
             let w = Int(scene.screen.bounds.width * scene.screen.scale)
             let h = Int(scene.screen.bounds.height * scene.screen.scale)
             externalScreenName = "TV Display (\(w)×\(h))"
-            updateExternalWindow()
-            return
-        }
-
-        if UIScreen.screens.count > 1, let ext = UIScreen.screens.dropFirst().first {
-            isExternalDisplayConnected = true
-            let w = Int(ext.bounds.width * ext.scale)
-            let h = Int(ext.bounds.height * ext.scale)
-            externalScreenName = "AirPlay TV (\(w)×\(h))"
             updateExternalWindow()
             return
         }
@@ -137,7 +132,7 @@ public final class AirPlayManager: ObservableObject {
     }
 
     private func updateExternalWindow() {
-        guard isCasting, let provider = contentProvider else {
+        guard isCasting, let provider = contentProvider, let scene = externalWindowScene() else {
             teardownExternalWindow()
             return
         }
@@ -145,22 +140,13 @@ public final class AirPlayManager: ObservableObject {
         let host = UIHostingController(rootView: provider().ignoresSafeArea().background(Color.black))
         host.view.backgroundColor = .black
 
-        if let scene = externalWindowScene() {
-            let win = externalWindow ?? UIWindow(windowScene: scene)
-            win.windowScene = scene
-            win.frame = scene.screen.bounds
-            win.backgroundColor = .black
-            win.rootViewController = host
-            win.isHidden = false
-            externalWindow = win
-        } else if let extScreen = UIScreen.screens.dropFirst().first {
-            let win = externalWindow ?? UIWindow(frame: extScreen.bounds)
-            win.frame = extScreen.bounds
-            win.backgroundColor = .black
-            win.rootViewController = host
-            win.isHidden = false
-            externalWindow = win
-        }
+        let win = externalWindow ?? UIWindow(windowScene: scene)
+        win.windowScene = scene
+        win.frame = scene.screen.bounds
+        win.backgroundColor = .black
+        win.rootViewController = host
+        win.isHidden = false
+        externalWindow = win
     }
 
     private func teardownExternalWindow() {
