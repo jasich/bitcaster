@@ -346,7 +346,18 @@ final class GamePlayController: ObservableObject {
     private func pushMergedInput() {
         let combined: JoypadButtons
         if isPlaying {
-            combined = touchButtons.union(controllerButtons).union(motionButtons)
+            let touchX = (touchButtons.contains(.right) ? 1 : 0) - (touchButtons.contains(.left) ? 1 : 0)
+            let touchY = (touchButtons.contains(.down) ? 1 : 0) - (touchButtons.contains(.up) ? 1 : 0)
+            let touchingPad = touchX != 0 || touchY != 0
+            var touchMask = 0
+            if touchButtons.contains(.a) { touchMask |= 1 }
+            if touchButtons.contains(.b) { touchMask |= 2 }
+            if touchButtons.contains(.select) { touchMask |= 4 }
+            if touchButtons.contains(.start) { touchMask |= 8 }
+            let touchActive = ActiveInput(x: touchX, y: touchY, buttons: touchMask)
+            let mergedTouchAndMotion = motion.mergedButtons(touchInput: touchActive, touchingPad: touchingPad)
+            // Preserve any extra non-NES/GB buttons (X/Y/L/R) from hardware controllers.
+            combined = mergedTouchAndMotion.union(controllerButtons)
         } else {
             combined = []
         }
@@ -494,6 +505,11 @@ public struct GamePlayView: View {
                         } else {
                             showAirPlaySheet = true
                         }
+                    },
+                    onGeometryChanged: {
+                        #if os(iOS)
+                        controller.motion.refreshInterfaceOrientation(allowDeviceSample: true)
+                        #endif
                     }
                 ) {
                     ZStack {

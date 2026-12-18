@@ -35,6 +35,7 @@ public final class MotionSensorBridge: ObservableObject, @unchecked Sendable {
     public var onMovementChanged: ((Movement, ActiveInput) -> Void)?
 
     private let stateLock = NSLock()
+    private let detectorLock = NSLock()
     private var tiltActiveFlag: Bool = false
     private var activePlayActiveFlag: Bool = false
 
@@ -63,6 +64,8 @@ public final class MotionSensorBridge: ObservableObject, @unchecked Sendable {
     private var tiltUsingAccelerometer: Bool = false
     private var activeExpirationTimer: Timer?
     private var cachedRotation: Int = 0
+    private var lastInterfaceRotation: Int = -1
+    private var imuRotationOffset: Int = 0
     private var orientationObserver: NSObjectProtocol?
     #endif
 
@@ -77,13 +80,19 @@ public final class MotionSensorBridge: ObservableObject, @unchecked Sendable {
         self.movementDetector.profile = self.jumpProfile
 
         #if os(iOS)
-        refreshInterfaceOrientation()
+        DispatchQueue.main.async {
+            UIDevice.current.beginGeneratingDeviceOrientationNotifications()
+        }
+        refreshInterfaceOrientation(allowDeviceSample: true)
         orientationObserver = NotificationCenter.default.addObserver(
             forName: UIDevice.orientationDidChangeNotification,
             object: nil,
             queue: .main
         ) { [weak self] _ in
-            self?.refreshInterfaceOrientation()
+            self?.refreshInterfaceOrientation(allowDeviceSample: false)
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) { [weak self] in
+                self?.refreshInterfaceOrientation(allowDeviceSample: false)
+            }
         }
         #endif
     }
@@ -92,6 +101,9 @@ public final class MotionSensorBridge: ObservableObject, @unchecked Sendable {
         #if os(iOS)
         if let observer = orientationObserver {
             NotificationCenter.default.removeObserver(observer)
+        }
+        DispatchQueue.main.async {
+            UIDevice.current.endGeneratingDeviceOrientationNotifications()
         }
         #endif
         stopAll()
@@ -137,7 +149,9 @@ public final class MotionSensorBridge: ObservableObject, @unchecked Sendable {
 
     /// Most recent jump takeoff score computed by `MovementDetector` (used by Calibration).
     public var jumpScore: Float {
-        movementDetector.jumpScore
+        detectorLock.lock()
+        defer { detectorLock.unlock() }
+        return movementDetector.jumpScore
     }
 
     // MARK: - Configuration
@@ -158,13 +172,17 @@ public final class MotionSensorBridge: ObservableObject, @unchecked Sendable {
         if let jumpProfile {
             self.jumpProfile = jumpProfile
         }
+        detectorLock.lock()
         movementDetector = MovementDetector(options: activeOptions)
         movementDetector.profile = self.jumpProfile
+        detectorLock.unlock()
     }
 
     public func setJumpProfile(_ profile: JumpProfile?) {
         jumpProfile = profile
+        detectorLock.lock()
         movementDetector.profile = profile
+        detectorLock.unlock()
     }
 
     // MARK: - Tilt Lifecycle & Calibration
@@ -178,7 +196,7 @@ public final class MotionSensorBridge: ObservableObject, @unchecked Sendable {
         if alreadyRunning { return true }
         guard isTiltAvailable else { return false }
 
-        refreshInterfaceOrientation()
+        refreshInterfaceOrientation(allowDeviceSample: true)
         tiltFilter.reset()
         tiltPad.reset()
         currentRotation = -1
@@ -190,7 +208,7 @@ public final class MotionSensorBridge: ObservableObject, @unchecked Sendable {
             tiltUsingAccelerometer = false
             tiltActiveFlag = true
             stateLock.unlock()
-            motionManager.deviceMotionUpdateInterval = 1.0 / 60.0
+            motionManager.deviceMotionUpdateInterval = 1.0 / 100.0
             motionManager.startDeviceMotionUpdates(using: .xArbitraryZVertical, to: sensorQueue) { [weak self] motion, _ in
                 guard let self, let motion else { return }
                 // CoreMotion gravity points toward Earth in G; negate and scale to m/s²
@@ -256,6 +274,9 @@ public final class MotionSensorBridge: ObservableObject, @unchecked Sendable {
     /// Captures the current phone angle as the neutral position for the active screen orientation.
     @discardableResult
     public func calibrateTiltNeutral() -> NeutralPosition? {
+        #if os(iOS)
+        refreshInterfaceOrientation(allowDeviceSample: true)
+        #endif
         guard let neutral = currentNeutralPosition else { return nil }
         saveTiltNeutral(neutral)
         return neutral
@@ -290,8 +311,10 @@ public final class MotionSensorBridge: ObservableObject, @unchecked Sendable {
         activeOptions = config
         let resolvedProfile = jumpProfile ?? self.jumpProfile
         self.jumpProfile = resolvedProfile
+        detectorLock.lock()
         movementDetector = MovementDetector(options: config)
         movementDetector.profile = resolvedProfile
+        detectorLock.unlock()
         activeRecorder = sampleRecorder
         activePreviousX = 0
         stateLock.lock()
@@ -392,10 +415,11 @@ public final class MotionSensorBridge: ObservableObject, @unchecked Sendable {
     }
 
     private func publishMovementState(_ next: Movement) {
-        let mapped = next.map(options: activeOptions, previousX: activePreviousX)
-        activePreviousX = mapped.x
         let work: @Sendable () -> Void = { [weak self] in
             guard let self else { return }
+            let previousHorizontal = self.tiltX != 0 ? self.tiltX : self.activePreviousX
+            let mapped = next.map(options: self.activeOptions, previousX: previousHorizontal)
+            self.activePreviousX = self.tiltX != 0 ? self.tiltX : mapped.x
             self.movement = next
             self.activeInput = mapped
             self.onMovementChanged?(next, mapped)
@@ -442,7 +466,8 @@ public final class MotionSensorBridge: ObservableObject, @unchecked Sendable {
         guard !motionManager.isAccelerometerActive, motionManager.isAccelerometerAvailable else {
             return
         }
-        motionManager.accelerometerUpdateInterval = 1.0 / 60.0
+        // Sample at 100 Hz (10 ms) to match Android's SENSOR_DELAY_GAME cadence for jump/stride detection.
+        motionManager.accelerometerUpdateInterval = 1.0 / 100.0
         motionManager.startAccelerometerUpdates(to: sensorQueue) { [weak self] data, _ in
             guard let self, let data else { return }
             let g: Float = -9.80665
@@ -494,8 +519,10 @@ public final class MotionSensorBridge: ObservableObject, @unchecked Sendable {
         let nowMs = Int64(ProcessInfo.processInfo.systemUptime * 1000.0)
         if nowMs - timeMs > 150 { return }
         activeRecorder?(timeMs, magnitude)
+        detectorLock.lock()
         _ = movementDetector.sample(now: timeMs, magnitude: magnitude)
         let state = movementDetector.state(now: nowMs)
+        detectorLock.unlock()
         DispatchQueue.main.async { [weak self] in
             guard let self, self.isActivePlayRunning else { return }
             if state != self.movement {
@@ -515,7 +542,9 @@ public final class MotionSensorBridge: ObservableObject, @unchecked Sendable {
                 return
             }
             let nowMs = Int64(ProcessInfo.processInfo.systemUptime * 1000.0)
+            self.detectorLock.lock()
             let updated = self.movementDetector.state(now: nowMs)
+            self.detectorLock.unlock()
             if updated != self.movement {
                 self.publishMovementState(updated)
             }
@@ -526,30 +555,69 @@ public final class MotionSensorBridge: ObservableObject, @unchecked Sendable {
         }
     }
 
-    private func refreshInterfaceOrientation() {
-        DispatchQueue.main.async { [weak self] in
+    /// Refreshes the screen-to-IMU rotation mapping.
+    ///
+    /// Some multi-display / foldable devices expose an inner screen whose native scanout
+    /// (`interfaceOrientation`) is rotated 90° relative to the physical IMU (`UIDeviceOrientation`).
+    /// When `allowDeviceSample` is true (at Tilt start, calibration, or when UI orientation changes),
+    /// we learn the hardware offset between `UIDeviceOrientation` and `interfaceOrientation` so
+    /// tilting matches the screen on every form factor without breaking Portrait Lock mid-game.
+    public func refreshInterfaceOrientation(allowDeviceSample: Bool = false) {
+        let update = { [weak self] in
             guard let self else { return }
-            let scene = UIApplication.shared.connectedScenes
-                .compactMap { $0 as? UIWindowScene }
-                .first { $0.activationState == .foregroundActive }
-                ?? UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first
-            let orientation = scene?.interfaceOrientation ?? .portrait
-            // Map UIInterfaceOrientation to Android Surface.ROTATION_* convention used in Angles.from:
-            // 0 = portrait, 1 = 90° CCW (landscapeRight), 2 = upsideDown, 3 = 90° CW (landscapeLeft).
-            let rot: Int
+            let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+            let scene = scenes.first { $0.activationState == .foregroundActive && $0.session.role == .windowApplication }
+                ?? scenes.first { $0.session.role == .windowApplication }
+                ?? scenes.first
+            let effective = scene?.effectiveGeometry.interfaceOrientation ?? .unknown
+            let legacy = scene?.interfaceOrientation ?? .unknown
+            let orientation = effective != .unknown ? effective : (legacy != .unknown ? legacy : .portrait)
+
+            let uiRot: Int
             switch orientation {
             case .landscapeRight:
-                rot = 1
+                uiRot = 1
             case .portraitUpsideDown:
-                rot = 2
+                uiRot = 2
             case .landscapeLeft:
-                rot = 3
+                uiRot = 3
             default:
-                rot = 0
+                uiRot = 0
             }
+
+            let deviceRot: Int?
+            switch UIDevice.current.orientation {
+            case .portrait:
+                deviceRot = 0
+            case .landscapeLeft:
+                deviceRot = 1
+            case .portraitUpsideDown:
+                deviceRot = 2
+            case .landscapeRight:
+                deviceRot = 3
+            default:
+                deviceRot = nil
+            }
+
+            let interfaceChanged = uiRot != self.lastInterfaceRotation
+            self.lastInterfaceRotation = uiRot
+
+            let resolvedRot: Int
+            if (allowDeviceSample || interfaceChanged), let dRot = deviceRot {
+                self.imuRotationOffset = (dRot - uiRot + 4) % 4
+                resolvedRot = dRot
+            } else {
+                resolvedRot = (uiRot + self.imuRotationOffset) % 4
+            }
+
             self.stateLock.lock()
-            self.cachedRotation = rot
+            self.cachedRotation = resolvedRot
             self.stateLock.unlock()
+        }
+        if Thread.isMainThread {
+            update()
+        } else {
+            DispatchQueue.main.async(execute: update)
         }
     }
     #endif

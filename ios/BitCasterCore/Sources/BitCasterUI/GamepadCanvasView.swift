@@ -172,6 +172,7 @@ public struct GamepadCanvasView<ScreenContent: View>: View {
     public let onButtonPressHaptic: () -> Void
     public let onMenuTap: () -> Void
     public let onCastTap: () -> Void
+    public let onGeometryChanged: (() -> Void)?
     @ViewBuilder public let screenContent: () -> ScreenContent
 
     @ViewState private var menuPressed = false
@@ -185,6 +186,7 @@ public struct GamepadCanvasView<ScreenContent: View>: View {
         onButtonPressHaptic: @escaping () -> Void = {},
         onMenuTap: @escaping () -> Void,
         onCastTap: @escaping () -> Void = {},
+        onGeometryChanged: (() -> Void)? = nil,
         @ViewBuilder screenContent: @escaping () -> ScreenContent
     ) {
         self.console = console
@@ -195,6 +197,7 @@ public struct GamepadCanvasView<ScreenContent: View>: View {
         self.onButtonPressHaptic = onButtonPressHaptic
         self.onMenuTap = onMenuTap
         self.onCastTap = onCastTap
+        self.onGeometryChanged = onGeometryChanged
         self.screenContent = screenContent
     }
 
@@ -293,6 +296,9 @@ public struct GamepadCanvasView<ScreenContent: View>: View {
             }
             .frame(width: totalW, height: totalH)
             .offset(x: -insets.leading, y: -insets.top)
+            .onValueChange(of: geo.size) { _ in
+                onGeometryChanged?()
+            }
         }
         #if os(iOS)
         .persistentSystemOverlays(.hidden)
