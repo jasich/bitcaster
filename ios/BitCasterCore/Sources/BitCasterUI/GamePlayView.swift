@@ -780,7 +780,7 @@ public struct GamePlayView: View {
                 Text("Play on TV with AirPlay")
                     .font(AstraTheme.hardwareLabel(20, weight: .bold))
                     .foregroundColor(.white)
-                Text("Connect an Apple TV, AirPlay display, or HDMI/USB-C screen from Control Center or the picker below. BitCaster moves the game to the TV and turns your device into a dedicated controller.")
+                Text("Swipe down Control Center → Screen Mirroring and choose your Apple TV or AirPlay 2 TV (or plug in HDMI/USB-C). BitCaster moves the game full-screen to the TV and turns your iPhone into the controller.\n\nUse the AirPlay picker below to route audio separately.")
                     .font(.system(size: 14))
                     .foregroundColor(AstraTheme.muted)
                     .multilineTextAlignment(.center)

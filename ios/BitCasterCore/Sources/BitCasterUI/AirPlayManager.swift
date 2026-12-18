@@ -14,6 +14,9 @@ import AVKit
 /// On macOS, provides a clean stub reporting `isCasting = false`.
 @MainActor
 public final class AirPlayManager: ObservableObject {
+    /// Shared instance so UIKit external-display scene delegates can hand TV scenes straight to SwiftUI.
+    public static let shared = AirPlayManager()
+
     @Published public private(set) var isExternalDisplayConnected: Bool = false
     @Published public private(set) var externalScreenName: String? = nil
     @Published public var preferPhoneDisplay: Bool = false
@@ -24,6 +27,7 @@ public final class AirPlayManager: ObservableObject {
     }
 
     #if os(iOS)
+    private weak var registeredExternalScene: UIWindowScene?
     private var externalWindow: UIWindow?
     private var contentProvider: (() -> AnyView)?
     private var observers: [NSObjectProtocol] = []
@@ -35,6 +39,25 @@ public final class AirPlayManager: ObservableObject {
         refreshExternalScreens()
         #endif
     }
+
+    #if os(iOS)
+    /// Called by `ExternalDisplaySceneDelegate` when iOS connects an AirPlay Screen Mirroring
+    /// or HDMI/USB-C external display scene (`.windowExternalDisplayNonInteractive`).
+    public func registerExternalScene(_ scene: UIWindowScene) {
+        registeredExternalScene = scene
+        preferPhoneDisplay = false
+        refreshExternalScreens()
+    }
+
+    /// Called by `ExternalDisplaySceneDelegate` when the external display disconnects.
+    public func unregisterExternalScene(_ scene: UIWindowScene) {
+        if registeredExternalScene === scene {
+            registeredExternalScene = nil
+        }
+        preferPhoneDisplay = false
+        refreshExternalScreens()
+    }
+    #endif
 
     deinit {
         #if os(iOS)
@@ -105,7 +128,10 @@ public final class AirPlayManager: ObservableObject {
     }
 
     private func externalWindowScene() -> UIWindowScene? {
-        UIApplication.shared.connectedScenes
+        if let registered = registeredExternalScene, registered.activationState != .unattached {
+            return registered
+        }
+        return UIApplication.shared.connectedScenes
             .compactMap { $0 as? UIWindowScene }
             .first { scene in
                 scene.session.role == .windowExternalDisplayNonInteractive
