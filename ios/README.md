@@ -109,11 +109,13 @@ The test suite (`BitCasterCoreTests`) covers all ported Android unit tests (`Arc
 
 ## Verification Status
 
-### Verified on macOS & iOS Simulator (Xcode 27.3, iPhone 18 Pro · iOS 27.3)
-- `ios/scripts/build-cores.sh --macos` and `--ios`: compiled unmodified pinned commits of FCEUmm (`fb919fb6`) and Gambatte (`b14881d3`) for macOS (arm64) and iOS (`iphoneos` arm64 + `iphonesimulator` arm64/x86_64 XCFrameworks).
-- `xcodebuild build` on `ios/BitCaster.xcodeproj` (`iphonesimulator`): built cleanly with both `FCEUmmCore.framework` and `GambatteCore.framework` embedded.
-- `xcodebuild test` (`BitCasterCore-Package` on iPhone 18 Pro Simulator) and `swift test` (macOS): **68 tests in 8 suites passed, 0 failures, 0 skips**, including real FCEUmm & Gambatte E2E tests against `Robot Hop.nes` and `Robot Hop.gbc`.
-- Live Simulator walkthrough on iPhone 18 Pro (iOS 27.3): imported `Robot Hop.nes` & `Robot Hop.gbc` via the iOS Files picker, played both with on-screen controls, saved state, closed and cold-relaunched the app, and resumed mid-game with live cartridge thumbnail art.
+### Verified on Physical iPhone, iOS Simulator & macOS
+- **Physical iPhone (`arm64` Release build):** Signed and deployed on device; verified Robot Hop (NES & GBC) playback, multi-touch controls, Files picker ROM filtering, multi-screen detection fix, and Play on TV flow.
+- **macOS & iOS Simulator (Xcode 27.3, iPhone 18 Pro · iOS 27.3):**
+  - `ios/scripts/build-cores.sh --macos` and `--ios`: compiled unmodified pinned commits of FCEUmm (`fb919fb6`) and Gambatte (`b14881d3`) for macOS (arm64) and iOS (`iphoneos` arm64 + `iphonesimulator` arm64/x86_64 XCFrameworks).
+  - `xcodebuild build` on `ios/BitCaster.xcodeproj` (`iphoneos` Release & `iphonesimulator` Debug): built cleanly with both `FCEUmmCore.framework` and `GambatteCore.framework` embedded and signed.
+  - `xcodebuild test` (`BitCasterCore-Package` on iPhone 18 Pro Simulator) and `swift test` (macOS): **68 tests in 8 suites passed, 0 failures, 0 skips**, including real FCEUmm & Gambatte E2E tests against `Robot Hop.nes` and `Robot Hop.gbc`.
+  - Live Simulator walkthrough on iPhone 18 Pro (iOS 27.3): imported `Robot Hop.nes` & `Robot Hop.gbc` via the iOS Files picker, played both with on-screen controls, saved state, closed and cold-relaunched the app, and resumed mid-game with live cartridge thumbnail art.
 
-### Not Yet Tested on a Physical iPhone / iPad
-- Physical device signing/deployment, live multi-finger touch feel and diagonal rolling, CoreMotion Tilt and Active Play jump/step calibration, CoreHaptics vibration feel, Bluetooth/USB controller hardware, and AirPlay casting on a real TV.
+### Not Yet Tested on Physical Hardware
+- CoreMotion Tilt and Active Play calibration on device, CoreHaptics rumble feel, Bluetooth/USB controller hardware, and live AirPlay Screen Mirroring on a physical TV.
