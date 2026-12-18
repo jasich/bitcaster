@@ -51,6 +51,7 @@ public struct LibraryView: View {
     @ViewState private var isSearching: Bool = false
     @ViewState private var showFileImporter: Bool = false
     @ViewState private var showSettings: Bool = false
+    @ViewState private var showTVSheet: Bool = false
     @ViewState private var activeLaunch: GameLaunchRequest?
     @ViewState private var optionsGame: LibraryGame?
     @ViewState private var deleteCandidate: LibraryGame?
@@ -155,6 +156,14 @@ public struct LibraryView: View {
             )
         }
         #endif
+        .sheet(isPresented: $showTVSheet) {
+            PlayOnTVSheet(airPlay: airPlay) {
+                showTVSheet = false
+            }
+            #if os(iOS)
+            .presentationDetents([.medium])
+            #endif
+        }
         .sheet(isPresented: $showSettings) {
             SettingsView(
                 settings: settings,
@@ -309,8 +318,15 @@ public struct LibraryView: View {
             BitCasterMarkView(height: 18)
             Spacer()
             HStack(spacing: 6) {
-                AirPlayRoutePickerView(tintColor: AstraTheme.violet, activeTintColor: AstraTheme.mint)
-                    .frame(width: 34, height: 34)
+                Button {
+                    showTVSheet = true
+                } label: {
+                    AstraCastIconView(isCasting: airPlay.isCasting, size: 20, idleColor: AstraTheme.muted)
+                        .frame(width: 36, height: 36)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Play on TV")
 
                 Button {
                     showSettings = true

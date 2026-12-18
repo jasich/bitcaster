@@ -2,7 +2,6 @@ import SwiftUI
 import Combine
 #if os(iOS)
 import UIKit
-import AVKit
 #endif
 
 // MARK: - AirPlay & External Display Manager
@@ -183,46 +182,99 @@ public final class AirPlayManager: ObservableObject {
     #endif
 }
 
-// MARK: - AirPlay Route Picker Button
+// MARK: - Play on TV Instructions Sheet
 
-#if os(iOS)
-public struct AirPlayRoutePickerView: UIViewRepresentable {
-    public var tintColor: Color
-    public var activeTintColor: Color
+/// Replaces the audio-only `AVRoutePickerView` with clear Screen Mirroring / HDMI instructions,
+/// or a quick display-target toggle when an external TV display is already connected.
+public struct PlayOnTVSheet: View {
+    @ObservedObject public var airPlay: AirPlayManager
+    public var onDone: () -> Void
 
-    public init(tintColor: Color = AstraTheme.violet, activeTintColor: Color = AstraTheme.mint) {
-        self.tintColor = tintColor
-        self.activeTintColor = activeTintColor
-    }
-
-    public func makeUIView(context: Context) -> AVRoutePickerView {
-        let picker = AVRoutePickerView()
-        picker.prioritizesVideoDevices = true
-        picker.tintColor = UIColor(tintColor)
-        picker.activeTintColor = UIColor(activeTintColor)
-        picker.backgroundColor = .clear
-        return picker
-    }
-
-    public func updateUIView(_ uiView: AVRoutePickerView, context: Context) {
-        uiView.tintColor = UIColor(tintColor)
-        uiView.activeTintColor = UIColor(activeTintColor)
-    }
-}
-#else
-public struct AirPlayRoutePickerView: View {
-    public var tintColor: Color
-    public var activeTintColor: Color
-
-    public init(tintColor: Color = AstraTheme.violet, activeTintColor: Color = AstraTheme.mint) {
-        self.tintColor = tintColor
-        self.activeTintColor = activeTintColor
+    public init(airPlay: AirPlayManager, onDone: @escaping () -> Void) {
+        self.airPlay = airPlay
+        self.onDone = onDone
     }
 
     public var body: some View {
-        AstraCastIconView(isCasting: false, size: 18, idleColor: tintColor)
-            .opacity(0.6)
-            .help("AirPlay TV casting is available on iPhone and iPad")
+        ZStack {
+            AstraTheme.sheetBackground.ignoresSafeArea()
+            VStack(spacing: 18) {
+                AstraCastIconView(isCasting: airPlay.isCasting, size: 34, idleColor: AstraTheme.mint)
+
+                Text(airPlay.isExternalDisplayConnected ? "TV Connected" : "Play on TV")
+                    .font(AstraTheme.hardwareLabel(21, weight: .bold))
+                    .foregroundColor(.white)
+
+                if airPlay.isExternalDisplayConnected {
+                    Text(airPlay.externalScreenName ?? "External Display")
+                        .font(AstraTheme.hardwareLabel(14, weight: .semibold))
+                        .foregroundColor(AstraTheme.mint)
+
+                    Button {
+                        airPlay.toggleDisplayTarget()
+                        onDone()
+                    } label: {
+                        Text(airPlay.isCasting ? "Show game on this device" : "Move game to TV")
+                            .frame(maxWidth: .infinity)
+                            .frame(height: 46)
+                    }
+                    .buttonStyle(AstraHardwareButtonStyle(primary: true, cornerRadius: 12))
+                } else {
+                    VStack(alignment: .leading, spacing: 12) {
+                        stepRow(
+                            number: "1",
+                            icon: "hand.draw",
+                            text: "Swipe down from the top-right corner to open Control Center."
+                        )
+                        stepRow(
+                            number: "2",
+                            icon: "rectangle.on.rectangle",
+                            text: "Tap Screen Mirroring and pick your Apple TV or AirPlay 2 TV (or plug in a USB-C / HDMI cable)."
+                        )
+                        stepRow(
+                            number: "3",
+                            icon: "gamecontroller",
+                            text: "BitCaster puts the game full-screen on the TV and turns your phone into the controller."
+                        )
+                    }
+                    .padding(16)
+                    .background(
+                        RoundedRectangle(cornerRadius: 16, style: .continuous)
+                            .fill(AstraTheme.panel)
+                    )
+                }
+
+                Button {
+                    onDone()
+                } label: {
+                    Text("Done")
+                        .frame(maxWidth: .infinity)
+                        .frame(height: 46)
+                }
+                .buttonStyle(AstraHardwareButtonStyle(primary: !airPlay.isExternalDisplayConnected, cornerRadius: 12))
+            }
+            .padding(24)
+        }
+        .preferredColorScheme(.dark)
+        #if os(macOS)
+        .frame(minWidth: 380, minHeight: 320)
+        #endif
+    }
+
+    private func stepRow(number: String, icon: String, text: String) -> some View {
+        HStack(alignment: .top, spacing: 12) {
+            ZStack {
+                Circle()
+                    .fill(AstraTheme.mint.opacity(0.16))
+                    .frame(width: 28, height: 28)
+                Image(systemName: icon)
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundColor(AstraTheme.mint)
+            }
+            Text(text)
+                .font(.system(size: 14))
+                .foregroundColor(Color(argb: 0xFFEAE7FF))
+                .fixedSize(horizontal: false, vertical: true)
+        }
     }
 }
-#endif

@@ -633,17 +633,9 @@ public struct GamePlayView: View {
                             airPlay.toggleDisplayTarget()
                         }
                     } else {
-                        HStack {
-                            Text("AirPlay / TV Display")
-                                .font(AstraTheme.hardwareLabel(15, weight: .semibold))
-                                .foregroundColor(.white)
-                            Spacer()
-                            AirPlayRoutePickerView(tintColor: AstraTheme.mint, activeTintColor: AstraTheme.mint)
-                                .frame(width: 34, height: 34)
+                        menuButton("Play on TV…") {
+                            showAirPlaySheet = true
                         }
-                        .padding(.horizontal, 16)
-                        .frame(height: 46)
-                        .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(AstraTheme.panel))
                     }
 
                     // Quick motion toggles when sensors exist
@@ -773,33 +765,8 @@ public struct GamePlayView: View {
     }
 
     private var airPlayHelpSheet: some View {
-        ZStack {
-            AstraTheme.sheetBackground.ignoresSafeArea()
-            VStack(spacing: 16) {
-                AstraCastIconView(isCasting: airPlay.isCasting, size: 34, idleColor: AstraTheme.mint)
-                Text("Play on TV with AirPlay")
-                    .font(AstraTheme.hardwareLabel(20, weight: .bold))
-                    .foregroundColor(.white)
-                Text("Swipe down Control Center → Screen Mirroring and choose your Apple TV or AirPlay 2 TV (or plug in HDMI/USB-C). BitCaster moves the game full-screen to the TV and turns your iPhone into the controller.\n\nUse the AirPlay picker below to route audio separately.")
-                    .font(.system(size: 14))
-                    .foregroundColor(AstraTheme.muted)
-                    .multilineTextAlignment(.center)
-                AirPlayRoutePickerView(tintColor: AstraTheme.mint, activeTintColor: AstraTheme.mint)
-                    .frame(width: 48, height: 48)
-                Button {
-                    showAirPlaySheet = false
-                } label: {
-                    Text("Done")
-                        .frame(maxWidth: .infinity)
-                        .frame(height: 46)
-                }
-                .buttonStyle(AstraHardwareButtonStyle(primary: true, cornerRadius: 12))
-            }
-            .padding(24)
+        PlayOnTVSheet(airPlay: airPlay) {
+            showAirPlaySheet = false
         }
-        .preferredColorScheme(.dark)
-        #if os(macOS)
-        .frame(minWidth: 360, minHeight: 280)
-        #endif
     }
 }
